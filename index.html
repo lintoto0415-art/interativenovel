@@ -1,0 +1,2676 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project-HONG-2026 | 互動式文字小說平台</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f5f3ff',
+              100: '#ede9fe',
+              500: '#8b5cf6',
+              600: '#7c3aed',
+              700: '#6d28d9',
+              900: '#4c1d95',
+              950: '#0f091f'
+            }
+          },
+          fontFamily: {
+            serif: ['"Noto Serif TC"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0b0716;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+    
+    .serif-text {
+      font-family: 'Noto Serif TC', serif;
+    }
+
+    /* Glassmorphism Styles */
+    .glass-panel {
+      background: rgba(23, 15, 38, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(139, 92, 246, 0.2);
+    }
+
+    .glass-card {
+      background: rgba(30, 20, 50, 0.65);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .glass-card:hover {
+      border-color: rgba(139, 92, 246, 0.45);
+      box-shadow: 0 8px 32px 0 rgba(109, 40, 217, 0.25);
+    }
+
+    .glass-input {
+      background: rgba(15, 10, 25, 0.75);
+      border: 1px solid rgba(139, 92, 246, 0.25);
+      color: #f1f5f9;
+    }
+
+    .glass-input:focus {
+      border-color: #8b5cf6;
+      box-shadow: 0 0 15px rgba(139, 92, 246, 0.35);
+      outline: none;
+    }
+
+    /* Custom Reader Display Themes */
+    .theme-reader-cyber {
+      background: rgba(23, 15, 38, 0.85) !important;
+      color: #f1f5f9 !important;
+      border-color: rgba(139, 92, 246, 0.3) !important;
+    }
+    .theme-reader-midnight {
+      background: rgba(10, 18, 36, 0.92) !important;
+      color: #e2e8f0 !important;
+      border-color: rgba(56, 189, 248, 0.3) !important;
+    }
+    .theme-reader-dark {
+      background: rgba(18, 18, 18, 0.96) !important;
+      color: #e4e4e7 !important;
+      border-color: rgba(161, 161, 170, 0.3) !important;
+    }
+    .theme-reader-sepia {
+      background: rgba(28, 24, 20, 0.96) !important;
+      color: #fef3c7 !important;
+      border-color: rgba(217, 119, 6, 0.35) !important;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 9, 31, 0.8);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(139, 92, 246, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(139, 92, 246, 0.7);
+    }
+
+    /* Typewriter Cursor Animation */
+    .typewriter-cursor::after {
+      content: '▋';
+      display: inline-block;
+      margin-left: 2px;
+      color: #a78bfa;
+      animation: blink 0.8s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* Ambient Glowing Background Effect */
+    .ambient-glow {
+      position: fixed;
+      top: -20%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 800px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(124, 58, 237, 0.18) 0%, rgba(15, 9, 31, 0) 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Butterfly Effect Glow Animation */
+    @keyframes butterflyFloat {
+      0% { opacity: 0; transform: translateY(-12px) scale(0.95); }
+      15% { opacity: 1; transform: translateY(0) scale(1); }
+      85% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-8px) scale(0.98); }
+    }
+    .butterfly-toast-anim {
+      animation: butterflyFloat 3.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Entity Highlight Style */
+    .entity-tag {
+      cursor: pointer;
+      border-bottom: 2px dotted #a78bfa;
+      color: #ddd6fe;
+      font-weight: 600;
+      padding: 0 2px;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+    .entity-tag:hover {
+      background: rgba(139, 92, 246, 0.25);
+      border-bottom-color: #c084fc;
+      color: #ffffff;
+      border-radius: 4px;
+    }
+
+    /* Zen Mode Hide Header Override */
+    body.zen-mode-active header {
+      display: none !important;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col antialiased selection:bg-purple-600 selection:text-white">
+  <div class="ambient-glow"></div>
+
+  <!-- Butterfly Effect Dynamic Toast Banner (Center Top) -->
+  <div id="butterflyToastContainer" class="fixed top-16 left-1/2 transform -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 glass-panel border-b border-purple-900/30 px-4 lg:px-8 py-3">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="app.showScreen('builder')">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-purple-700 to-indigo-500 flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-purple-900/50">
+          <i class="fa-solid font-bold fa-book-journal-whills"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-base md:text-lg tracking-wide text-white flex items-center gap-2">
+            Project-HONG-2026
+            <span class="text-xs font-normal px-2 py-0.5 rounded-full bg-purple-900/60 text-purple-300 border border-purple-500/30">AI Noveler Pro</span>
+          </h1>
+          <p class="text-xs text-purple-300/70 hidden sm:block">多維度沉浸式互動小說生成平台</p>
+        </div>
+      </div>
+
+      <!-- Header Quick Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- World Theme Indicator (When Active) -->
+        <div id="activeThemeBadge" class="hidden items-center gap-2 px-3 py-1.5 rounded-lg bg-purple-950/80 border border-purple-500/30 text-xs text-purple-200">
+          <i id="activeThemeIcon" class="fa-solid fa-compass text-purple-400"></i>
+          <span id="activeThemeName">武俠仙俠</span>
+        </div>
+
+        <!-- API Key Settings Button -->
+        <button onclick="app.openApiKeyModal()" class="p-2 sm:px-3 sm:py-2 rounded-lg bg-purple-900/30 hover:bg-purple-800/40 border border-purple-500/20 text-purple-200 text-xs sm:text-sm font-medium transition flex items-center gap-2 active:scale-95" title="設定 Gemini API Key">
+          <i class="fa-solid fa-key text-yellow-400"></i>
+          <span class="hidden md:inline">API Key</span>
+        </button>
+
+        <!-- User Auth Badge / Login Button -->
+        <button id="navAuthBtn" onclick="app.openAuthModal()" class="p-2 sm:px-3 sm:py-2 rounded-lg bg-purple-900/30 hover:bg-purple-800/40 border border-purple-500/20 text-purple-200 text-xs sm:text-sm font-medium transition flex items-center gap-2 active:scale-95" title="會員帳號與雲端同步">
+          <i id="authBtnIcon" class="fa-solid fa-user text-purple-400"></i>
+          <span id="authBtnText" class="hidden md:inline">登入 / 註冊</span>
+        </button>
+
+        <!-- Bookshelf Button (Left Drawer Trigger) -->
+        <button onclick="app.toggleDrawer('shelfDrawer')" class="p-2 sm:px-3 sm:py-2 rounded-lg bg-purple-900/30 hover:bg-purple-800/40 border border-purple-500/20 text-purple-200 text-xs sm:text-sm font-medium transition flex items-center gap-2 active:scale-95" title="故事書架">
+          <i class="fa-solid fa-swatchbook text-purple-400"></i>
+          <span class="hidden md:inline">故事書架</span>
+        </button>
+
+        <!-- Timeline Button (Right Drawer Trigger) -->
+        <button id="navTimelineBtn" onclick="app.toggleDrawer('timelineDrawer')" class="p-2 sm:px-3 sm:py-2 rounded-lg bg-purple-900/30 hover:bg-purple-800/40 border border-purple-500/20 text-purple-200 text-xs sm:text-sm font-medium transition flex items-center gap-2 active:scale-95 hidden" title="冒險歷程樹狀圖">
+          <i class="fa-solid fa-diagram-project text-purple-400"></i>
+          <span class="hidden md:inline">歷程樹狀圖</span>
+        </button>
+
+        <!-- Characters Modal Trigger Button -->
+        <button id="navCharacterBtn" onclick="app.openCharacterModal()" class="p-2 sm:px-3 sm:py-2 rounded-lg bg-purple-900/30 hover:bg-purple-800/40 border border-purple-500/20 text-purple-200 text-xs sm:text-sm font-medium transition flex items-center gap-2 relative active:scale-95 hidden" title="登場角色面板">
+          <i class="fa-solid fa-users text-purple-400"></i>
+          <span class="hidden md:inline">角色面板</span>
+          <span id="charCountBadge" class="w-4 h-4 rounded-full bg-purple-500 text-white text-[10px] flex items-center justify-center font-bold">1</span>
+        </button>
+
+        <!-- New Story Button -->
+        <button onclick="app.resetToNewStory()" class="px-3 py-2 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs sm:text-sm font-medium shadow-md shadow-purple-900/40 transition active:scale-95 flex items-center gap-1.5">
+          <i class="fa-solid fa-plus"></i>
+          <span class="hidden sm:inline">新冒險</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN APP CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 lg:p-8 z-10 relative">
+
+    <!-- VIEW 1: WORLD BUILDER & CHARACTER CREATION -->
+    <section id="screenBuilder" class="space-y-8 animate-fadeIn">
+      
+      <!-- Banner Header -->
+      <div class="text-center max-w-3xl mx-auto space-y-3 pt-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-900/40 border border-purple-500/30 text-purple-300 text-xs tracking-wider">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> 2026 NEXT-GEN STORY ENGINE
+        </div>
+        <h2 class="text-3xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-purple-200 via-purple-400 to-indigo-300 font-serif">
+          編織專屬於你的萬界命運
+        </h2>
+        <p class="text-sm md:text-base text-purple-200/70 leading-relaxed">
+          選擇世界觀，設定專屬主角與天賦屬性。透過動態 AI 演繹，開啟充滿抉擇與波欄的非線性篇章。
+        </p>
+      </div>
+
+      <!-- 1. World Theme Selector (10 Themes) -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-purple-400"></span> Step 1: 選擇小說主題類別
+          </h3>
+          <span class="text-xs text-purple-400/80">提供 10 種獨特小說風格體系</span>
+        </div>
+
+        <div id="themeGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+          <!-- Dynamically populated theme cards -->
+        </div>
+      </div>
+
+      <!-- 2. Character Creation & World Settings Form -->
+      <div class="glass-panel rounded-2xl p-5 md:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-purple-900/50 pb-4 gap-3">
+          <div>
+            <h3 class="text-xl font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-user-gear text-purple-400"></i> 主角與世界觀設定 (World Builder)
+            </h3>
+            <p class="text-xs text-purple-300/60 mt-1">自訂核心設定，或讓 Gemini AI / 隨機骰子即時構建高張力開局</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Random Archetype Dice Button -->
+            <button onclick="app.triggerRandomDice()" class="px-3 py-2 rounded-xl bg-indigo-900/50 hover:bg-indigo-800/70 text-indigo-200 border border-indigo-500/30 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95" title="一鍵隨機骰子開局">
+              <i class="fa-solid fa-dice text-indigo-400"></i>
+              <span>🎲 隨機創角</span>
+            </button>
+
+            <!-- Clear Form Button -->
+            <button onclick="app.clearWorldBuilderForm()" class="px-3 py-2 rounded-xl bg-red-950/40 hover:bg-red-900/60 text-red-300 border border-red-500/30 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95" title="一鍵清空所有設定欄位">
+              <i class="fa-solid fa-trash-arrow-up"></i>
+              <span>清空</span>
+            </button>
+
+            <!-- AI Auto Complete Button -->
+            <button id="aiInspireBtn" onclick="app.triggerAIInspiration()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-700 via-indigo-600 to-purple-800 hover:from-purple-600 hover:to-indigo-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-purple-900/50 flex items-center justify-center gap-2 transition active:scale-95 border border-purple-400/30">
+              <i class="fa-solid fa-bolt text-yellow-300"></i>
+              <span id="aiInspireText">✨ AI 智慧靈感補全</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Name -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-medium text-purple-200/90">主角姓名 <span class="text-purple-400">*</span></label>
+            <input type="text" id="inputHeroName" placeholder="例如：葉辰 / 亞瑟 / 洛克" class="w-full px-4 py-2.5 rounded-xl glass-input text-sm focus:ring-1 focus:ring-purple-500" value="顧清源">
+          </div>
+
+          <!-- Title / Identity -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-medium text-purple-200/90">主角身份 / 職業</label>
+            <input type="text" id="inputHeroRole" placeholder="例如：落魄宗門首席弟子 / 廢土獵人" class="w-full px-4 py-2.5 rounded-xl glass-input text-sm" value="蜀山外門藏經閣守夜人">
+          </div>
+
+          <!-- Innate Talent / Special Ability -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-medium text-purple-200/90">固有天賦 / 特殊能力 <span class="text-yellow-400 text-[10px]">(核心亮點)</span></label>
+            <input type="text" id="inputTalent" placeholder="例如：萬道天眼 / 空間折躍 / 隱形駭客" class="w-full px-4 py-2.5 rounded-xl glass-input text-sm" value="天魔化功大法（可解析萬物殘卷推演至臻）">
+          </div>
+
+          <!-- Personality Traits -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-medium text-purple-200/90">性格特質 / 習慣</label>
+            <input type="text" id="inputTraits" placeholder="例如：表面沉靜、殺伐果斷、嗜酒如命" class="w-full px-4 py-2.5 rounded-xl glass-input text-sm" value="表面慵懶沉穩，心思縝密，極度護短">
+          </div>
+
+          <!-- Key Partner / Bond -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-medium text-purple-200/90">關鍵夥伴 / 牽絆對象</label>
+            <input type="text" id="inputPartner" placeholder="例如：寄宿在劍中的殘魂師尊 / 忠誠的AI機械狗" class="w-full px-4 py-2.5 rounded-xl glass-input text-sm" value="殘破古劍中的神秘殘魂「鳳瑤」">
+          </div>
+
+          <!-- Location & Era -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-medium text-purple-200/90">舞台地點與時代</label>
+            <input type="text" id="inputLocation" placeholder="例如：九霄仙域天星州 / 2088夜之城" class="w-full px-4 py-2.5 rounded-xl glass-input text-sm" value="九域仙界之末法時代，蜀山劍宗禁地">
+          </div>
+
+          <!-- Story Tone / Atmosphere -->
+          <div class="md:col-span-2 space-y-1.5">
+            <label class="block text-xs font-medium text-purple-200/90">故事基調 / 敘事氛圍</label>
+            <input type="text" id="inputTone" placeholder="例如：冷酷智鬥、宿命對決、微暗黑傳奇" class="w-full px-4 py-2.5 rounded-xl glass-input text-sm" value="古風仙俠、大道功法、洞天福地、逆天渡劫">
+          </div>
+        </div>
+
+        <!-- 3. Dynamic 5D Attributes Sliders -->
+        <div class="pt-4 border-t border-purple-900/40 space-y-4">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-bold text-purple-200 flex items-center gap-2">
+              <i class="fa-solid fa-chart-pie text-purple-400"></i> 主角專屬五維屬性 (1-10 點)
+            </h4>
+            <span id="statArchitectureLabel" class="text-xs text-purple-400 font-mono">神識 | 體魄 | 身法 | 悟性 | 氣運</span>
+          </div>
+
+          <div id="sliderContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <!-- 5 attribute sliders render here -->
+          </div>
+        </div>
+
+        <!-- Start Story Action -->
+        <div class="pt-4 flex justify-end">
+          <button onclick="app.startNewAdventure()" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-700 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-base shadow-xl shadow-purple-900/60 transition active:scale-95 flex items-center justify-center gap-3">
+            <i class="fa-solid fa-play"></i> 踏入萬界，開啟故事
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: INTERACTIVE STORY READER SYSTEM -->
+    <section id="screenReader" class="hidden space-y-6 mx-auto transition-all duration-300 max-w-3xl animate-fadeIn">
+      
+      <!-- Reader Typography, Layout & Theme Customization Bar -->
+      <div class="glass-panel rounded-xl px-4 py-2.5 border border-purple-500/20 flex flex-wrap items-center justify-between gap-3 text-xs text-purple-200">
+        <!-- Display Themes -->
+        <div class="flex items-center gap-1.5">
+          <span class="text-purple-400 font-medium mr-1"><i class="fa-solid fa-palette"></i> 視圖:</span>
+          <button onclick="app.setReaderTheme('cyber')" class="px-2.5 py-1 rounded bg-purple-950 hover:bg-purple-900 border border-purple-500/40 text-[11px] font-semibold transition">賽博紫</button>
+          <button onclick="app.setReaderTheme('midnight')" class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 border border-sky-500/40 text-sky-300 text-[11px] font-semibold transition">深夜藍</button>
+          <button onclick="app.setReaderTheme('dark')" class="px-2.5 py-1 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-500/40 text-zinc-300 text-[11px] font-semibold transition">極致黑</button>
+          <button onclick="app.setReaderTheme('sepia')" class="px-2.5 py-1 rounded bg-amber-950 hover:bg-amber-900 border border-amber-500/40 text-amber-200 text-[11px] font-semibold transition">暖羊皮</button>
+        </div>
+
+        <!-- Typography Controls (Width, Line Height, Indent) -->
+        <div class="flex items-center gap-2">
+          <!-- Width Toggle -->
+          <button onclick="app.toggleReaderWidth()" class="px-2.5 py-1 rounded bg-purple-950/80 hover:bg-purple-900 border border-purple-500/30 text-[11px] font-semibold transition flex items-center gap-1" title="切換閱讀寬度">
+            <i class="fa-solid fa-arrows-left-right text-purple-400"></i>
+            <span id="readerWidthLabel">標準(3XL)</span>
+          </button>
+
+          <!-- Indent Toggle -->
+          <button id="indentBtn" onclick="app.toggleIndent()" class="px-2.5 py-1 rounded bg-purple-950/80 hover:bg-purple-900 border border-purple-500/30 text-[11px] font-semibold transition flex items-center gap-1" title="切換中文首行縮排">
+            <i class="fa-solid fa-paragraph text-purple-400"></i>
+            <span id="indentLabel">縮排: 開</span>
+          </button>
+
+          <!-- Font Size Adjustment -->
+          <div class="flex items-center gap-1 bg-purple-950/60 rounded-lg p-1 border border-purple-500/20">
+            <button onclick="app.adjustFontSize(-1)" class="w-6 h-6 rounded bg-purple-900/60 hover:bg-purple-800 text-purple-200 text-xs flex items-center justify-center font-bold" title="縮小字體">A-</button>
+            <span id="fontSizeLabel" class="px-1.5 font-mono text-[11px]">標準</span>
+            <button onclick="app.adjustFontSize(1)" class="w-6 h-6 rounded bg-purple-900/60 hover:bg-purple-800 text-purple-200 text-xs flex items-center justify-center font-bold" title="放大字體">A+</button>
+          </div>
+        </div>
+
+        <!-- Mode Actions (Recap, Zen Focus, Auto Play, Export) -->
+        <div class="flex items-center gap-2">
+          <button onclick="app.generateStoryRecap()" class="px-2.5 py-1.5 rounded-lg bg-indigo-950/70 hover:bg-indigo-900/90 border border-indigo-500/40 text-indigo-200 text-xs font-semibold flex items-center gap-1.5 transition" title="一鍵生成 AI 前情提要">
+            <i class="fa-solid fa-sparkles text-yellow-300"></i>
+            <span>AI提要</span>
+          </button>
+
+          <button onclick="app.toggleZenMode()" class="px-2.5 py-1.5 rounded-lg bg-purple-950/80 hover:bg-purple-900 border border-purple-500/40 text-purple-200 text-xs font-semibold flex items-center gap-1.5 transition" title="進入無干擾全螢幕專注閱讀">
+            <i class="fa-solid fa-expand text-purple-400"></i>
+            <span>專注</span>
+          </button>
+
+          <button id="autoPlayBtn" onclick="app.toggleAutoPlay()" class="px-2.5 py-1.5 rounded-lg bg-purple-900/40 hover:bg-purple-800/50 border border-purple-500/30 text-purple-200 text-xs font-semibold flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-play text-purple-400"></i>
+            <span id="autoPlayText">自動: 關</span>
+          </button>
+
+          <button onclick="app.exportStoryMarkdown()" class="px-2.5 py-1.5 rounded-lg bg-emerald-950/60 hover:bg-emerald-900/80 border border-emerald-500/40 text-emerald-200 text-xs font-semibold flex items-center gap-1.5 transition" title="一鍵匯出全篇小說紀錄">
+            <i class="fa-solid fa-file-export text-emerald-400"></i>
+            <span>匯出</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Exit Zen Mode Floating Button (Hidden by Default) -->
+      <button id="exitZenBtn" onclick="app.toggleZenMode()" class="fixed top-4 right-4 z-50 px-4 py-2 rounded-xl glass-panel border border-purple-500/40 text-purple-200 text-xs font-bold shadow-2xl hidden flex items-center gap-2 hover:bg-purple-900/80 transition">
+        <i class="fa-solid fa-compress text-purple-400"></i> 退出專注模式
+      </button>
+
+      <!-- Reading Area Main Glass Container -->
+      <div id="readerMainPanel" class="glass-panel theme-reader-cyber rounded-2xl p-6 md:p-10 shadow-2xl relative transition-all duration-300">
+        
+        <!-- Reader Header Metadata -->
+        <div class="flex items-center justify-between border-b border-purple-900/40 pb-4 mb-6 text-xs text-purple-300/70">
+          <div class="flex items-center gap-3">
+            <span id="readerThemeTag" class="px-2.5 py-1 rounded-md bg-purple-950 border border-purple-500/30 font-medium text-purple-300">修仙玄幻</span>
+            <span id="readerProgressStep" class="font-mono">第 1 節</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <button onclick="app.toggleTypewriterSpeed()" class="hover:text-purple-300 transition" title="切換打字速度">
+              <i class="fa-solid fa-gauge-high"></i> <span id="typeSpeedText">正常速</span>
+            </button>
+            <span class="text-purple-900">|</span>
+            <span class="text-purple-400/80 hidden sm:inline"><i class="fa-regular fa-lightbulb"></i> 點擊內文/空白鍵跳過打字・滑鼠懸停人名查看卡片</span>
+          </div>
+        </div>
+
+        <!-- Main Narrative Story Text Container -->
+        <div id="storyTextContainer" onclick="app.handleNarrativeClick()" class="serif-text text-base md:text-xl leading-[2.2] tracking-wide min-h-[220px] whitespace-pre-line cursor-pointer select-none space-y-4 indent-8">
+          <!-- Novel prose typing output -->
+        </div>
+
+        <!-- Reader Interference / Desire Input Box -->
+        <div id="readerDesireBox" class="mt-8 pt-6 border-t border-purple-900/40 space-y-2">
+          <label class="block text-xs font-medium text-purple-300/80 flex items-center justify-between">
+            <span><i class="fa-solid fa-comment-dots text-purple-400"></i> 讀者命運干涉 / 期待發展 (即時引導下一步驟)</span>
+            <span class="text-[10px] text-purple-400/60">選填：如「希望能多些智鬥」、「期望夥伴加入」</span>
+          </label>
+          <div class="flex gap-2">
+            <input type="text" id="inputReaderDesire" placeholder="輸入你想介入推演的發展願望..." class="flex-1 px-4 py-2 rounded-xl glass-input text-xs sm:text-sm">
+            <button onclick="app.clearReaderDesire()" class="px-3 py-2 rounded-xl bg-purple-900/40 hover:bg-purple-800/50 text-purple-300 text-xs transition">
+              清除
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DECISION & CONTROL AREA -->
+      <div id="actionArea" class="glass-panel rounded-2xl p-5 md:p-6 space-y-4 border border-purple-500/20">
+        <div class="flex items-center justify-between">
+          <h4 id="actionTitle" class="text-xs uppercase font-bold tracking-widest text-purple-300 flex items-center gap-2">
+            <i class="fa-solid fa-route text-purple-400"></i> 命運抉擇點 (可按鍵盤 1, 2, 3)
+          </h4>
+          <span id="nodeTypeBadge" class="text-[10px] px-2 py-0.5 rounded bg-purple-900/60 text-purple-300">過渡章節</span>
+        </div>
+
+        <!-- Dynamic Choice / Transition Buttons Grid -->
+        <div id="optionsContainer" class="grid grid-cols-1 gap-3">
+          <!-- Buttons rendered dynamically -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- LEFT DRAWER: STORY BOOKSHELF -->
+  <div id="shelfDrawer" class="fixed inset-0 z-50 transition-opacity duration-300 opacity-0 hidden">
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm drawer-backdrop" onclick="app.toggleDrawer('shelfDrawer')"></div>
+    <div class="absolute top-0 left-0 bottom-0 w-80 max-w-[85vw] glass-panel border-r border-purple-500/20 p-6 flex flex-col justify-between transform -translate-x-full transition-transform duration-300 shadow-2xl">
+      <div class="space-y-6">
+        <div class="flex items-center justify-between border-b border-purple-900/50 pb-4">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-swatchbook text-purple-400"></i> 故事書架
+          </h3>
+          <button onclick="app.toggleDrawer('shelfDrawer')" class="text-purple-400 hover:text-white">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <!-- Saved Stories List -->
+        <div id="savedStoriesList" class="space-y-3 overflow-y-auto max-h-[70vh] pr-1">
+          <!-- Cards populated dynamically -->
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-purple-900/50 text-xs text-center text-purple-400/60 font-mono">
+        Project-HONG-2026 Cloud Sync Enabled
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT DRAWER: VISUAL DECISION TREE TIMELINE -->
+  <div id="timelineDrawer" class="fixed inset-0 z-50 transition-opacity duration-300 opacity-0 hidden">
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm drawer-backdrop" onclick="app.toggleDrawer('timelineDrawer')"></div>
+    <div class="absolute top-0 right-0 bottom-0 w-96 max-w-[90vw] glass-panel border-l border-purple-500/20 p-6 flex flex-col justify-between transform translate-x-full transition-transform duration-300 shadow-2xl">
+      <div class="space-y-6 flex-1 flex flex-col">
+        <div class="flex items-center justify-between border-b border-purple-900/50 pb-4">
+          <div>
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-diagram-project text-purple-400"></i> 選擇歷程分歧樹狀圖
+            </h3>
+            <p class="text-[10px] text-purple-300/60 mt-0.5">點擊「時光倒流」可回溯至歷史節點，並以此開啟全新平行命運線</p>
+          </div>
+          <button onclick="app.toggleDrawer('timelineDrawer')" class="text-purple-400 hover:text-white">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <!-- Timeline Visual Decision Tree Container -->
+        <div id="timelineList" class="space-y-4 overflow-y-auto flex-1 pr-1">
+          <!-- Branch nodes populated dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: FLOATING CHARACTER / ENTITY POPOVER CARD -->
+  <div id="entityPopoverModal" class="fixed z-50 opacity-0 hidden transition-opacity duration-200 pointer-events-none">
+    <div id="entityPopoverCard" class="glass-panel rounded-xl p-4 w-72 border border-purple-400/40 shadow-2xl space-y-2 text-xs text-purple-100">
+      <!-- Entity card dynamic content -->
+    </div>
+  </div>
+
+  <!-- MODAL: AI STORY RECAP MODAL -->
+  <div id="recapModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 opacity-0 hidden transition-opacity duration-300">
+    <div class="absolute inset-0 bg-black/75 backdrop-blur-md" onclick="app.closeRecapModal()"></div>
+    <div class="relative glass-panel rounded-2xl w-full max-w-lg p-6 space-y-5 border border-purple-500/30 shadow-2xl z-10 transform scale-95 transition-transform duration-300" id="recapModalContent">
+      <div class="flex items-center justify-between border-b border-purple-900/50 pb-3">
+        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-sparkles text-yellow-300"></i> ✨ AI 前情提要 (Smart Story Recap)
+        </h3>
+        <button onclick="app.closeRecapModal()" class="text-purple-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div id="recapBody" class="space-y-3 text-xs md:text-sm text-purple-200 leading-relaxed serif-text">
+        <div class="flex items-center justify-center py-8 text-purple-400">
+          <i class="fa-solid fa-wand-magic-sparkles fa-spin text-2xl mr-3"></i> AI 提煉前情摘要中...
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-purple-900/40 flex justify-end">
+        <button onclick="app.closeRecapModal()" class="px-5 py-2 rounded-xl bg-purple-800 hover:bg-purple-700 text-white font-bold text-xs transition">
+          返回閱讀
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CHARACTER PANEL (主角與配角) -->
+  <div id="characterModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 opacity-0 hidden transition-opacity duration-300">
+    <div class="absolute inset-0 bg-black/75 backdrop-blur-md" onclick="app.closeCharacterModal()"></div>
+    <div class="relative glass-panel rounded-2xl w-full max-w-3xl max-h-[85vh] p-6 space-y-5 border border-purple-500/30 shadow-2xl z-10 flex flex-col transform scale-95 transition-transform duration-300" id="characterModalContent">
+      <div class="flex items-center justify-between border-b border-purple-900/50 pb-4">
+        <h3 class="text-xl font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-users text-purple-400"></i> 登場人物檔案 (Character Roster)
+        </h3>
+        <button onclick="app.closeCharacterModal()" class="text-purple-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+      <div id="characterList" class="space-y-4 overflow-y-auto flex-1 pr-1">
+        <!-- Character cards populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: USER AUTHENTICATION & CLOUD SYNC -->
+  <div id="authModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 opacity-0 hidden transition-opacity duration-300">
+    <div class="absolute inset-0 bg-black/75 backdrop-blur-md" onclick="app.closeAuthModal()"></div>
+    <div class="relative glass-panel rounded-2xl w-full max-w-md p-6 space-y-5 border border-purple-500/30 shadow-2xl z-10 transform scale-95 transition-transform duration-300" id="authModalContent">
+      <div class="flex items-center justify-between border-b border-purple-900/50 pb-3">
+        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-cloud-arrow-up text-purple-400"></i> <span id="authModalTitle">會員登入 / 雲端同步</span>
+        </h3>
+        <button onclick="app.closeAuthModal()" class="text-purple-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Current Login State Box -->
+      <div id="authStatusBox" class="p-3 rounded-xl bg-purple-950/60 border border-purple-500/20 text-xs text-purple-200 flex items-center justify-between">
+        <div>
+          <span class="text-purple-400 font-medium">當前狀態：</span>
+          <span id="currentAuthUserText">訪客 (匿名存檔模式)</span>
+        </div>
+        <button id="signOutBtn" onclick="app.handleSignOut()" class="px-2.5 py-1 rounded bg-red-950/80 hover:bg-red-900 border border-red-500/30 text-red-300 text-[11px] hidden transition">
+          登出
+        </button>
+      </div>
+
+      <!-- Auth Form Tabs -->
+      <div class="flex border-b border-purple-900/50 text-xs font-semibold">
+        <button id="authTabLogin" onclick="app.switchAuthTab('login')" class="flex-1 py-2 text-center text-purple-300 border-b-2 border-purple-500 transition">
+          帳號登入
+        </button>
+        <button id="authTabRegister" onclick="app.switchAuthTab('register')" class="flex-1 py-2 text-center text-purple-400/60 border-b-2 border-transparent hover:text-purple-200 transition">
+          免費註冊
+        </button>
+      </div>
+
+      <!-- Auth Input Form -->
+      <form onsubmit="event.preventDefault(); app.handleEmailAuth();" class="space-y-4 pt-1">
+        <div class="space-y-1.5">
+          <label class="block text-xs font-medium text-purple-200">電子信箱 (Email)</label>
+          <input type="email" id="authInputEmail" placeholder="yourname@example.com" class="w-full px-4 py-2.5 rounded-xl glass-input text-xs sm:text-sm" required>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="block text-xs font-medium text-purple-200">密碼 (Password)</label>
+          <input type="password" id="authInputPassword" placeholder="請輸入 6 位數以上的密碼" class="w-full px-4 py-2.5 rounded-xl glass-input text-xs sm:text-sm" minlength="6" required>
+        </div>
+
+        <div id="authErrorMessage" class="text-xs text-red-400 bg-red-950/50 p-2.5 rounded-lg border border-red-500/20 hidden"></div>
+
+        <button type="submit" id="authSubmitBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-purple-900/50 transition active:scale-95">
+          登入帳號
+        </button>
+      </form>
+
+      <!-- Alternative Action -->
+      <div class="pt-2 border-t border-purple-900/40 text-center">
+        <button onclick="app.handleAnonymousSignIn()" class="text-xs text-purple-400 hover:text-purple-200 underline transition">
+          以訪客身分快速試玩 (存檔綁定本機瀏覽器)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GEMINI API KEY SETTINGS -->
+  <div id="apiKeyModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 opacity-0 hidden transition-opacity duration-300">
+    <div class="absolute inset-0 bg-black/75 backdrop-blur-md" onclick="app.closeApiKeyModal()"></div>
+    <div class="relative glass-panel rounded-2xl w-full max-w-md p-6 space-y-5 border border-purple-500/30 shadow-2xl z-10 transform scale-95 transition-transform duration-300" id="apiKeyModalContent">
+      <div class="flex items-center justify-between border-b border-purple-900/50 pb-3">
+        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-key text-yellow-400"></i> 設定 Gemini API Key
+        </h3>
+        <button onclick="app.closeApiKeyModal()" class="text-purple-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <p class="text-xs text-purple-200/80 leading-relaxed">
+        請輸入您的 Google Gemini API Key 以開啟動態 AI 故事生成。Key 將安全的儲存在本機瀏覽器 (Local Storage) 中。
+      </p>
+
+      <div class="space-y-1.5">
+        <label class="block text-xs font-medium text-purple-200">Gemini API Key</label>
+        <input type="password" id="inputApiKey" placeholder="AIzaSy..." class="w-full px-4 py-2.5 rounded-xl glass-input text-xs sm:text-sm">
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="app.closeApiKeyModal()" class="px-4 py-2 rounded-xl bg-purple-900/40 hover:bg-purple-800/50 text-purple-200 text-xs font-medium transition">
+          取消
+        </button>
+        <button onclick="app.saveApiKey()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-bold transition shadow-lg shadow-purple-900/50">
+          儲存設定
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DELETE CONFIRMATION -->
+  <div id="deleteConfirmModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 opacity-0 hidden transition-opacity duration-300">
+    <div class="absolute inset-0 bg-black/75 backdrop-blur-md" onclick="app.closeDeleteConfirmModal()"></div>
+    <div class="relative glass-panel rounded-2xl w-full max-w-md p-6 space-y-5 border border-red-500/30 shadow-2xl z-10 transform scale-95 transition-transform duration-300" id="deleteConfirmModalContent">
+      <div class="flex items-center gap-3 text-red-400">
+        <div class="w-10 h-10 rounded-xl bg-red-950/80 border border-red-500/40 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold text-white">確認刪除故事紀錄？</h3>
+          <p class="text-xs text-red-300/70">此動作將無法復原，並會同步清除雲端與本地存檔。</p>
+        </div>
+      </div>
+      <p id="deleteConfirmStoryName" class="text-xs font-mono text-purple-200 bg-purple-950/60 p-3 rounded-lg border border-purple-500/20"></p>
+      <div class="flex justify-end gap-3 pt-2">
+        <button onclick="app.closeDeleteConfirmModal()" class="px-4 py-2 rounded-xl bg-purple-900/40 hover:bg-purple-800/50 text-purple-200 text-xs font-medium transition">
+          取消
+        </button>
+        <button id="confirmDeleteBtn" onclick="" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-lg shadow-red-900/50">
+          <i class="fa-solid fa-trash"></i> 確認刪除
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GLOBAL TOAST NOTIFICATION CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- JAVASCRIPT APPLICATION LOGIC -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { 
+      getAuth, 
+      signInAnonymously, 
+      signInWithEmailAndPassword, 
+      createUserWithEmailAndPassword, 
+      signOut, 
+      onAuthStateChanged 
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { getFirestore, doc, setDoc, collection, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    // --- 10 WORLD THEMES DEFINITIONS ---
+    const WORLD_THEMES = {
+      scifi: {
+        id: 'scifi',
+        name: '科幻未來',
+        icon: 'fa-atom',
+        tone: '未來科技、人工智能、時光旅行、基因突變、科學變故對人類社會的深遠影響',
+        attributes: ['科技', '智力', '反應', '邏輯', '適應'],
+        defaults: [8, 8, 6, 7, 6]
+      },
+      fantasy: {
+        id: 'fantasy',
+        name: '奇幻魔法',
+        icon: 'fa-wand-magic-sparkles',
+        tone: '魔法文明、異世界探險、超自然力量、古老遺跡、夥伴羈絆',
+        attributes: ['魔力', '意志', '感知', '敏捷', '體魄'],
+        defaults: [8, 7, 7, 6, 6]
+      },
+      mystery: {
+        id: 'mystery',
+        name: '推理懸疑',
+        icon: 'fa-magnifying-glass',
+        tone: '犯罪解謎、邏輯推理、密室懸案、心理博弈、蛛絲馬跡尋找真相',
+        attributes: ['洞察', '邏輯', '觀察', '冷靜', '直覺'],
+        defaults: [9, 8, 8, 7, 6]
+      },
+      wuxia_xianxia: {
+        id: 'wuxia_xianxia',
+        name: '武俠仙俠',
+        icon: 'fa-yin-yang',
+        tone: '東方傳統武術、江湖恩怨、大道功法、修真成仙、逆天渡劫',
+        attributes: ['神識', '功法', '身法', '悟性', '氣運'],
+        defaults: [7, 7, 7, 8, 6]
+      },
+      romance: {
+        id: 'romance',
+        name: '愛情言情',
+        icon: 'fa-heart',
+        tone: '特定情感關係主線、情感糾葛、心路歷程、微甜戀愛與細膩心理描繪',
+        attributes: ['魅力', '情商', '氣質', '談吐', '默契'],
+        defaults: [8, 8, 7, 7, 8]
+      },
+      history: {
+        id: 'history',
+        name: '歷史演義',
+        icon: 'fa-landmark',
+        tone: '真實歷史事件人物背景、宮廷權謀、帝國爭霸、藝術想像與虛構史詩',
+        attributes: ['謀略', '聲望', '權術', '統率', '人脈'],
+        defaults: [9, 7, 8, 7, 7]
+      },
+      horror: {
+        id: 'horror',
+        name: '恐怖驚悚',
+        icon: 'fa-ghost',
+        tone: '營造恐懼、壓迫感與血腥刺激氛圍、不可知邪異、挑戰心理極限',
+        attributes: ['意志', '理智', '直覺', '冷靜', '幸運'],
+        defaults: [8, 8, 7, 8, 5]
+      },
+      fanfiction: {
+        id: 'fanfiction',
+        name: '同人二創',
+        icon: 'fa-masks-theater',
+        tone: '經典原作品劇情人物設定二次創作、解開原作伏筆、平行宇宙新篇章',
+        attributes: ['還原', '羈絆', '應變', '梗感', '氣運'],
+        defaults: [8, 8, 7, 7, 7]
+      },
+      apocalypse: {
+        id: 'apocalypse',
+        name: '末日廢土',
+        icon: 'fa-biohazard',
+        tone: '極限生存壓迫、資源搜集、人性抉擇、廢土營地建設與變異危機',
+        attributes: ['搜刮', '射擊', '抗性', '領導', '製作'],
+        defaults: [8, 6, 7, 6, 6]
+      },
+      infinite_system: {
+        id: 'infinite_system',
+        name: '無限系統',
+        icon: 'fa-gamepad',
+        tone: '主神空間副本、系統升級、任務解謎、高智商博弈與生死競技',
+        attributes: ['適應', '戰術', '分析', '意志', '幸運'],
+        defaults: [8, 8, 8, 7, 6]
+      }
+    };
+
+    // --- RANDOM ARCHETYPE GENERATOR PRESETS ---
+    const HERO_ARCHETYPES = [
+      { name: "顧清源", role: "蜀山劍宗守夜人", talent: "天魔化功大道", traits: "表面慵懶，殺伐果斷", partner: "殘破古劍殘魂「鳳瑤」", location: "蜀山禁地殘卷閣" },
+      { name: "艾莉絲", role: "時空巡邏隊特工", talent: "神經網路超載折躍", traits: "冷酷智鬥、極度重諾", partner: "軍規AI智腦「戰隼」", location: "2088賽博夜之城地下區" },
+      { name: "夏洛克", role: "私家偵探顧問", talent: "演繹法極限推演", traits: "洞察入微、理性至上", partner: "法醫夥伴「華生」", location: "雨夜霧都貝克街" },
+      { name: "陸霄", role: "大明錦衣衛指揮使", talent: "帝王心術與錦衣秘劍", traits: "暗流獨行、胸懷大義", partner: "情報網主事「墨姬」", location: "大明京城暗流禁區" },
+      { name: "林逸", role: "原作平行世界亂入者", talent: "系統天眼解析破局", traits: "熟知原作劇情、腦洞大開", partner: "原著天命主角", location: "原作故事起點聖地" }
+    ];
+
+    /**
+     * Character Deduplication: Name Normalization
+     */
+    function normalizeCharacterName(rawName) {
+      if (!rawName) return "未知角色";
+      let cleaned = rawName.replace(/[『』「」【】\(\)（）\[\]]/g, ' ');
+      cleaned = cleaned.replace(/^(孤月劍豪|魔尊|大將軍|長老|宗主|國師|劍聖|博士|領主|聖女|神官|冷酷|神秘|黑袍|白衣|紫衣|黃衣|青衣|神秘人|匿名|少年|少女)/g, '');
+      cleaned = cleaned.trim().split(/\s+/)[0];
+      return cleaned.slice(0, 6) || rawName.slice(0, 6);
+    }
+
+    // --- APPLICATION STATE & MAIN CLASS ---
+    class NovelApp {
+      constructor() {
+        this.selectedThemeKey = 'wuxia_xianxia';
+        this.currentStory = null;
+        this.typewriterInterval = null;
+        this.typewriterIndex = 0;
+        this.typewriterFullText = '';
+        this.typeSpeed = 25; // ms per char
+        this.isGenerating = false;
+        this.isFetchingText = false; // Lock typewriter skip during API load
+        this.storyToDeleteId = null;
+        this.currentAuthMode = 'login';
+        
+        // Background Prefetch State for Single-Choice Nodes
+        this.prefetchedData = null;
+        this.prefetchedPromise = null;
+        this.prefetchedAction = null;
+
+        // Custom Reader Options & UX Settings
+        this.readerTheme = 'cyber';
+        this.fontSizeIndex = 1; // 0: sm, 1: base, 2: lg, 3: xl
+        this.fontSizeClasses = ['text-sm', 'text-base', 'text-lg', 'text-xl'];
+        this.fontSizeLabels = ['小', '標準', '大', '特大'];
+        this.readerWidthIndex = 0; // 0: max-w-3xl, 1: max-w-5xl, 2: max-w-full
+        this.readerWidthClasses = ['max-w-3xl', 'max-w-5xl', 'max-w-full'];
+        this.readerWidthLabels = ['標準(3XL)', '寬版(5XL)', '全螢幕'];
+        this.isIndentEnabled = true;
+        this.isZenMode = false;
+
+        this.isAutoPlay = false;
+        this.autoPlayTimer = null;
+        
+        // Firebase state
+        this.db = null;
+        this.auth = null;
+        this.user = null;
+        this.appId = 'interactive-novel-a41f5';
+
+        this.initFirebase();
+        this.initKeyboardShortcuts();
+      }
+
+      initFirebase() {
+        const firebaseConfig = {
+          apiKey: "AIzaSyC5Xpv4h0q_IFBR-KzFAGDYYFRq0CVKDmA",
+          authDomain: "interactive-novel-a41f5.firebaseapp.com",
+          projectId: "interactive-novel-a41f5",
+          storageBucket: "interactive-novel-a41f5.firebasestorage.app",
+          messagingSenderId: "141945570767",
+          appId: "1:141945570767:web:180c09166478b6c56e7eba",
+          measurementId: "G-L80B9W18SF"
+        };
+
+        try {
+          const app = initializeApp(firebaseConfig);
+          this.db = getFirestore(app);
+          this.auth = getAuth(app);
+
+          onAuthStateChanged(this.auth, (u) => {
+            this.user = u;
+            this.updateAuthUI(u);
+            if (u) {
+              this.loadSavedStoriesFromCloud();
+            }
+          }, (err) => {
+            console.warn("Auth state observer error, activating local auth fallback:", err);
+            this.initLocalAuthFallback();
+          });
+
+          setTimeout(() => {
+            if (this.auth && !this.auth.currentUser && !this.user) {
+              signInAnonymously(this.auth).catch(err => {
+                console.warn("Anonymous sign-in error, using local mode:", err);
+                this.initLocalAuthFallback();
+              });
+            }
+          }, 1000);
+        } catch (err) {
+          console.warn("Firebase fallback mode activated:", err);
+          this.initLocalAuthFallback();
+        }
+      }
+
+      initLocalAuthFallback() {
+        const localUser = JSON.parse(localStorage.getItem('project_hong_local_user') || 'null');
+        this.user = localUser || { isAnonymous: true, uid: 'guest_' + Date.now() };
+        this.updateAuthUI(this.user);
+      }
+
+      initKeyboardShortcuts() {
+        window.addEventListener('keydown', (e) => {
+          if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+
+          if (e.key === 'Escape') {
+            if (this.isZenMode) this.toggleZenMode();
+            this.closeAuthModal();
+            this.closeDeleteConfirmModal();
+            this.closeCharacterModal();
+            this.closeRecapModal();
+            this.closeDrawerIfOpen('shelfDrawer');
+            this.closeDrawerIfOpen('timelineDrawer');
+          } else if (e.key === ' ' || e.key === 'Enter') {
+            const readerScreen = document.getElementById('screenReader');
+            if (readerScreen && !readerScreen.classList.contains('hidden')) {
+              e.preventDefault();
+              if (this.typewriterInterval) {
+                this.completeTypewriter();
+              } else {
+                const btns = document.querySelectorAll('#optionsContainer button');
+                if (btns.length === 1) btns[0].click();
+              }
+            }
+          } else if (['1', '2', '3'].includes(e.key)) {
+            const index = parseInt(e.key) - 1;
+            const btns = document.querySelectorAll('#optionsContainer button');
+            if (btns[index]) btns[index].click();
+          }
+        });
+      }
+
+      closeDrawerIfOpen(drawerId) {
+        const drawer = document.getElementById(drawerId);
+        if (drawer && !drawer.classList.contains('hidden')) {
+          this.toggleDrawer(drawerId);
+        }
+      }
+
+      updateAuthUI(user) {
+        const btnText = document.getElementById('authBtnText');
+        const btnIcon = document.getElementById('authBtnIcon');
+        const currentText = document.getElementById('currentAuthUserText');
+        const signOutBtn = document.getElementById('signOutBtn');
+
+        if (user && !user.isAnonymous) {
+          const displayName = user.email ? user.email.split('@')[0] : '會員';
+          if (btnText) btnText.innerText = displayName;
+          if (btnIcon) btnIcon.className = "fa-solid fa-circle-user text-emerald-400";
+          if (currentText) currentText.innerText = `${user.email} (已同步)`;
+          if (signOutBtn) signOutBtn.classList.remove('hidden');
+        } else {
+          if (btnText) btnText.innerText = "登入 / 註冊";
+          if (btnIcon) btnIcon.className = "fa-solid fa-user text-purple-400";
+          if (currentText) currentText.innerText = user ? "訪客 (匿名存檔模式)" : "未登入";
+          if (signOutBtn) signOutBtn.classList.add('hidden');
+        }
+      }
+
+      openAuthModal() {
+        const modal = document.getElementById('authModal');
+        const errDiv = document.getElementById('authErrorMessage');
+        if (errDiv) errDiv.classList.add('hidden');
+
+        if (!modal) return;
+        modal.classList.remove('hidden');
+        void modal.offsetWidth;
+        modal.classList.remove('opacity-0');
+        const content = document.getElementById('authModalContent');
+        if (content) content.classList.remove('scale-95');
+      }
+
+      closeAuthModal() {
+        const modal = document.getElementById('authModal');
+        if (!modal) return;
+        modal.classList.add('opacity-0');
+        const content = document.getElementById('authModalContent');
+        if (content) content.classList.add('scale-95');
+        setTimeout(() => {
+          modal.classList.add('hidden');
+        }, 300);
+      }
+
+      switchAuthTab(mode) {
+        this.currentAuthMode = mode;
+        const tabLogin = document.getElementById('authTabLogin');
+        const tabRegister = document.getElementById('authTabRegister');
+        const submitBtn = document.getElementById('authSubmitBtn');
+        const errDiv = document.getElementById('authErrorMessage');
+        if (errDiv) errDiv.classList.add('hidden');
+
+        if (mode === 'login') {
+          if (tabLogin) tabLogin.className = "flex-1 py-2 text-center text-purple-300 border-b-2 border-purple-500 transition font-semibold";
+          if (tabRegister) tabRegister.className = "flex-1 py-2 text-center text-purple-400/60 border-b-2 border-transparent hover:text-purple-200 transition";
+          if (submitBtn) submitBtn.innerText = "登入帳號";
+        } else {
+          if (tabRegister) tabRegister.className = "flex-1 py-2 text-center text-purple-300 border-b-2 border-purple-500 transition font-semibold";
+          if (tabLogin) tabLogin.className = "flex-1 py-2 text-center text-purple-400/60 border-b-2 border-transparent hover:text-purple-200 transition";
+          if (submitBtn) submitBtn.innerText = "完成註冊並登入";
+        }
+      }
+
+      async handleEmailAuth() {
+        const emailInput = document.getElementById('authInputEmail');
+        const passwordInput = document.getElementById('authInputPassword');
+        if (!emailInput || !passwordInput) return;
+
+        const email = emailInput.value.trim();
+        const password = passwordInput.value.trim();
+        const errDiv = document.getElementById('authErrorMessage');
+        const submitBtn = document.getElementById('authSubmitBtn');
+
+        if (!email || !password) return;
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.classList.add('opacity-70');
+        }
+        if (errDiv) errDiv.classList.add('hidden');
+
+        try {
+          let loggedInUser = null;
+          if (this.auth) {
+            if (this.currentAuthMode === 'login') {
+              const res = await signInWithEmailAndPassword(this.auth, email, password);
+              loggedInUser = res.user;
+            } else {
+              const res = await createUserWithEmailAndPassword(this.auth, email, password);
+              loggedInUser = res.user;
+            }
+          }
+
+          if (!loggedInUser) {
+            loggedInUser = {
+              email: email,
+              uid: 'local_' + btoa(email).replace(/=/g, ''),
+              isAnonymous: false
+            };
+            localStorage.setItem('project_hong_local_user', JSON.stringify(loggedInUser));
+          }
+
+          this.user = loggedInUser;
+          this.updateAuthUI(this.user);
+          this.showToast(this.currentAuthMode === 'login' ? `歡迎回來，${email.split('@')[0]}！` : "註冊成功！帳號已成功登入", "success");
+          this.closeAuthModal();
+        } catch (err) {
+          console.warn("Firebase auth error, trying fallback mode:", err);
+          if (err.code && (err.code.includes('user-not-found') || err.code.includes('wrong-password') || err.code.includes('invalid-credential') || err.code.includes('email-already-in-use'))) {
+            if (errDiv) {
+              errDiv.innerText = this.translateAuthError(err.code);
+              errDiv.classList.remove('hidden');
+            }
+          } else {
+            const fallbackUser = {
+              email: email,
+              uid: 'local_' + btoa(email).replace(/=/g, ''),
+              isAnonymous: false
+            };
+            localStorage.setItem('project_hong_local_user', JSON.stringify(fallbackUser));
+            this.user = fallbackUser;
+            this.updateAuthUI(this.user);
+            this.showToast(`已於本機成功${this.currentAuthMode === 'login' ? '登入' : '註冊'}：${email.split('@')[0]}`, "success");
+            this.closeAuthModal();
+          }
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-70');
+          }
+        }
+      }
+
+      async handleAnonymousSignIn() {
+        try {
+          if (this.auth) {
+            await signInAnonymously(this.auth).catch(e => console.warn(e));
+          }
+        } catch (err) {
+          console.warn("Anonymous sign-in error:", err);
+        }
+        localStorage.removeItem('project_hong_local_user');
+        this.user = { isAnonymous: true, uid: 'guest_' + Date.now() };
+        this.updateAuthUI(this.user);
+        this.showToast("已以訪客身份開啟體驗", "info");
+        this.closeAuthModal();
+      }
+
+      async handleSignOut() {
+        try {
+          if (this.auth) {
+            await signOut(this.auth).catch(e => console.warn(e));
+          }
+        } catch (err) {
+          console.warn("Sign-out error:", err);
+        }
+        localStorage.removeItem('project_hong_local_user');
+        this.user = { isAnonymous: true, uid: 'guest_' + Date.now() };
+        this.updateAuthUI(this.user);
+        this.showToast("已成功登出，切換回訪客模式", "info");
+      }
+
+      translateAuthError(code) {
+        if (code.includes('user-not-found') || code.includes('invalid-credential')) return '帳號或密碼輸入錯誤';
+        if (code.includes('wrong-password')) return '密碼錯誤，請重新輸入';
+        if (code.includes('email-already-in-use')) return '該電子信箱已被註冊';
+        if (code.includes('weak-password')) return '密碼強度不足，請設定至少 6 位數';
+        if (code.includes('invalid-email')) return '無效的電子信箱格式';
+        return '登入失敗，請檢查網路連線或稍後再試';
+      }
+
+      initUI() {
+        this.renderThemeCards();
+        this.selectTheme('wuxia_xianxia');
+        this.loadSavedStoriesListUI();
+      }
+
+      getApiKey() {
+        return localStorage.getItem('gemini_api_key') || '';
+      }
+
+      openApiKeyModal() {
+        const modal = document.getElementById('apiKeyModal');
+        const input = document.getElementById('inputApiKey');
+        if (input) input.value = this.getApiKey();
+        if (!modal) return;
+        modal.classList.remove('hidden');
+        void modal.offsetWidth;
+        modal.classList.remove('opacity-0');
+        const content = document.getElementById('apiKeyModalContent');
+        if (content) content.classList.remove('scale-95');
+      }
+
+      closeApiKeyModal() {
+        const modal = document.getElementById('apiKeyModal');
+        if (!modal) return;
+        modal.classList.add('opacity-0');
+        const content = document.getElementById('apiKeyModalContent');
+        if (content) content.classList.add('scale-95');
+        setTimeout(() => modal.classList.add('hidden'), 300);
+      }
+
+      saveApiKey() {
+        const key = document.getElementById('inputApiKey').value.trim();
+        localStorage.setItem('gemini_api_key', key);
+        this.closeApiKeyModal();
+        if (key) {
+          this.showToast("Gemini API Key 已設定成功！", "success");
+        } else {
+          this.showToast("已清除 API Key，請設定 Key 後繼續", "info");
+        }
+      }
+
+      // --- INPUT SANITIZER TO SOFTEN SENSITIVE TERMS ---
+      sanitizeInputText(text) {
+        if (!text) return '';
+        return text
+          .replace(/殺死|砍死|屠殺/g, '擊潰')
+          .replace(/分屍|碎屍|血肉模糊/g, '重創倒地')
+          .replace(/強暴|性侵/g, '強迫逼近')
+          .replace(/肢解|斷肢/g, '重創退倒');
+      }
+
+      // --- GEMINI API CALL WRAPPER WITH PRECISE ERROR REPORTING (NO CANNED FALLBACK) ---
+      async callGeminiAPI(prompt, schema = null, systemInstruction = "") {
+        const apiKey = this.getApiKey();
+        if (!apiKey) {
+          this.openApiKeyModal();
+          this.showToast("請先設定您的 Gemini API Key 以開始故事推演", "warning");
+          return null;
+        }
+
+        const sanitizedPrompt = this.sanitizeInputText(prompt);
+        const models = ['gemini-3.5-flash', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-2.0-flash-lite'];
+
+        for (const model of models) {
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+
+          const payload = {
+            contents: [{ parts: [{ text: sanitizedPrompt }] }],
+            systemInstruction: systemInstruction ? { parts: [{ text: systemInstruction }] } : undefined,
+            safetySettings: [
+              { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_ONLY_HIGH" },
+              { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_ONLY_HIGH" },
+              { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_ONLY_HIGH" },
+              { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_ONLY_HIGH" }
+            ]
+          };
+
+          if (schema) {
+            payload.generationConfig = {
+              responseMimeType: "application/json",
+              responseSchema: schema
+            };
+          }
+
+          for (let attempt = 1; attempt <= 2; attempt++) {
+            try {
+              const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+              });
+
+              if (response.status === 401 || response.status === 403) {
+                this.openApiKeyModal();
+                this.showToast("🔑 API Key 無效或授權失敗 (HTTP 401/403)，請重新設定 API Key", "warning");
+                return null;
+              }
+
+              if (response.status === 429) {
+                this.showToast("⏳ 觸發 API 請求頻率限制 (HTTP 429)，請稍等數秒後重新點擊", "warning");
+                return null;
+              }
+
+              if (response.status === 503) {
+                console.warn(`Model '${model}' returned HTTP 503 (attempt ${attempt}/2)`);
+                if (attempt < 2) {
+                  await new Promise(r => setTimeout(r, 1000));
+                  continue;
+                }
+                this.showToast("☁️ Google AI 伺服器繁忙 (HTTP 503)，請重新嘗試點擊", "warning");
+                return null;
+              }
+
+              if (!response.ok) {
+                console.warn(`Model '${model}' failed with status ${response.status}`);
+                break; // Try next model in loop
+              }
+
+              const data = await response.json();
+              const candidate = data.candidates?.[0];
+
+              if (candidate?.finishReason === 'SAFETY') {
+                console.warn(`Model '${model}' output blocked by Safety filters.`);
+                this.showToast("⚠️ 劇情觸發內容安全過濾 (SAFETY Block)，請調整選擇或干涉願望", "warning");
+                return null;
+              }
+
+              const textRes = candidate?.content?.parts?.[0]?.text;
+              if (!textRes) throw new Error("Empty response from Gemini engine");
+
+              return schema ? JSON.parse(textRes) : textRes;
+            } catch (err) {
+              console.warn(`Gemini call warning for model ${model} (attempt ${attempt}):`, err.message || err);
+              if (attempt < 2 && err.message?.includes('FETCH_ERROR')) {
+                await new Promise(r => setTimeout(r, 800));
+                continue;
+              }
+              break;
+            }
+          }
+        }
+
+        this.showToast("🌐 網路連線超時或 API 響應異常，請檢查網路後重新點擊推進", "warning");
+        return null;
+      }
+
+      // --- ADVANCED READER DISPLAY & TYPOGRAPHY CUSTOMIZATION ---
+      setReaderTheme(themeName) {
+        this.readerTheme = themeName;
+        const panel = document.getElementById('readerMainPanel');
+        if (!panel) return;
+
+        panel.classList.remove('theme-reader-cyber', 'theme-reader-midnight', 'theme-reader-dark', 'theme-reader-sepia');
+        panel.classList.add(`theme-reader-${themeName}`);
+      }
+
+      adjustFontSize(delta) {
+        this.fontSizeIndex = Math.max(0, Math.min(3, this.fontSizeIndex + delta));
+        const container = document.getElementById('storyTextContainer');
+        const label = document.getElementById('fontSizeLabel');
+        
+        if (container) {
+          container.classList.remove('text-sm', 'text-base', 'text-lg', 'text-xl');
+          container.classList.add(this.fontSizeClasses[this.fontSizeIndex]);
+        }
+        if (label) {
+          label.innerText = this.fontSizeLabels[this.fontSizeIndex];
+        }
+      }
+
+      toggleReaderWidth() {
+        this.readerWidthIndex = (this.readerWidthIndex + 1) % this.readerWidthClasses.length;
+        const readerSection = document.getElementById('screenReader');
+        const label = document.getElementById('readerWidthLabel');
+
+        if (readerSection) {
+          readerSection.classList.remove('max-w-3xl', 'max-w-5xl', 'max-w-full');
+          readerSection.classList.add(this.readerWidthClasses[this.readerWidthIndex]);
+        }
+        if (label) {
+          label.innerText = this.readerWidthLabels[this.readerWidthIndex];
+        }
+      }
+
+      toggleIndent() {
+        this.isIndentEnabled = !this.isIndentEnabled;
+        const container = document.getElementById('storyTextContainer');
+        const label = document.getElementById('indentLabel');
+
+        if (container) {
+          if (this.isIndentEnabled) {
+            container.classList.add('indent-8');
+          } else {
+            container.classList.remove('indent-8');
+          }
+        }
+        if (label) {
+          label.innerText = this.isIndentEnabled ? "縮排: 開" : "縮排: 關";
+        }
+      }
+
+      toggleZenMode() {
+        this.isZenMode = !this.isZenMode;
+        const exitBtn = document.getElementById('exitZenBtn');
+        const desireBox = document.getElementById('readerDesireBox');
+
+        if (this.isZenMode) {
+          document.body.classList.add('zen-mode-active');
+          if (exitBtn) exitBtn.classList.remove('hidden');
+          if (desireBox) desireBox.classList.add('hidden');
+          this.showToast("已進入無干擾專注閱讀模式 (按 Esc 可退出)", "info");
+        } else {
+          document.body.classList.remove('zen-mode-active');
+          if (exitBtn) exitBtn.classList.add('hidden');
+          if (desireBox) desireBox.classList.remove('hidden');
+          this.showToast("已退出專注模式", "info");
+        }
+      }
+
+      toggleAutoPlay() {
+        this.isAutoPlay = !this.isAutoPlay;
+        const btnText = document.getElementById('autoPlayText');
+        if (btnText) {
+          btnText.innerText = this.isAutoPlay ? "自動: 開" : "自動: 關";
+        }
+        this.showToast(this.isAutoPlay ? "已開啟自動閱讀模式" : "已關閉自動閱讀模式", "info");
+
+        if (this.isAutoPlay && !this.typewriterInterval && !this.isGenerating) {
+          this.triggerAutoPlayNext();
+        }
+      }
+
+      triggerAutoPlayNext() {
+        if (!this.isAutoPlay) return;
+        if (this.autoPlayTimer) clearTimeout(this.autoPlayTimer);
+
+        this.autoPlayTimer = setTimeout(() => {
+          if (!this.isAutoPlay || this.isGenerating || this.typewriterInterval) return;
+          const btns = document.querySelectorAll('#optionsContainer button');
+          if (btns.length > 0) {
+            btns[0].click();
+          }
+        }, 4000);
+      }
+
+      // --- RANDOM ARCHETYPE DICE GENERATOR ---
+      triggerRandomDice() {
+        const randomArchetype = HERO_ARCHETYPES[Math.floor(Math.random() * HERO_ARCHETYPES.length)];
+        const themeKeys = Object.keys(WORLD_THEMES);
+        const randomThemeKey = themeKeys[Math.floor(Math.random() * themeKeys.length)];
+
+        this.selectTheme(randomThemeKey);
+
+        document.getElementById('inputHeroName').value = randomArchetype.name;
+        document.getElementById('inputHeroRole').value = randomArchetype.role;
+        document.getElementById('inputTalent').value = randomArchetype.talent;
+        document.getElementById('inputTraits').value = randomArchetype.traits;
+        document.getElementById('inputPartner').value = randomArchetype.partner;
+        document.getElementById('inputLocation').value = randomArchetype.location;
+
+        const theme = WORLD_THEMES[randomThemeKey];
+        theme.attributes.forEach((_, idx) => {
+          const randomVal = Math.floor(Math.random() * 5) + 5;
+          const slider = document.getElementById(`attrSlider_${idx}`);
+          const valDisplay = document.getElementById(`sliderVal_${idx}`);
+          if (slider && valDisplay) {
+            slider.value = randomVal;
+            valDisplay.innerText = randomVal;
+          }
+        });
+
+        this.showToast(`🎲 已隨機帶入「${randomArchetype.name}」(${theme.name}) 創角模組`, "success");
+      }
+
+      // --- CLEAR WORLD BUILDER FORM ---
+      clearWorldBuilderForm() {
+        document.getElementById('inputHeroName').value = '';
+        document.getElementById('inputHeroRole').value = '';
+        document.getElementById('inputTalent').value = '';
+        document.getElementById('inputTraits').value = '';
+        document.getElementById('inputPartner').value = '';
+        document.getElementById('inputLocation').value = '';
+        document.getElementById('inputTone').value = WORLD_THEMES[this.selectedThemeKey].tone;
+        
+        const theme = WORLD_THEMES[this.selectedThemeKey];
+        theme.defaults.forEach((val, idx) => {
+          const slider = document.getElementById(`attrSlider_${idx}`);
+          const valDisplay = document.getElementById(`sliderVal_${idx}`);
+          if (slider && valDisplay) {
+            slider.value = val;
+            valDisplay.innerText = val;
+          }
+        });
+
+        this.showToast("已重置清空世界觀與創角設定", "info");
+      }
+
+      // --- THEME SELECTOR & BUILDER UI ---
+      renderThemeCards() {
+        const grid = document.getElementById('themeGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        Object.values(WORLD_THEMES).forEach(theme => {
+          const isSelected = theme.id === this.selectedThemeKey;
+          const card = document.createElement('div');
+          card.className = `glass-card p-3.5 rounded-xl cursor-pointer text-center flex flex-col items-center justify-center gap-2 border transition ${isSelected ? 'border-purple-500 bg-purple-900/40 ring-2 ring-purple-500/50' : 'border-white/10 hover:border-purple-500/40'}`;
+          card.onclick = () => this.selectTheme(theme.id);
+
+          card.innerHTML = `
+            <div class="w-9 h-9 rounded-lg bg-purple-900/60 flex items-center justify-center text-purple-300 text-lg">
+              <i class="fa-solid ${theme.icon}"></i>
+            </div>
+            <span class="font-bold text-xs text-white">${theme.name}</span>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      selectTheme(themeKey) {
+        this.selectedThemeKey = themeKey;
+        const theme = WORLD_THEMES[themeKey];
+
+        this.renderThemeCards();
+
+        document.getElementById('statArchitectureLabel').innerText = theme.attributes.join(' | ');
+        document.getElementById('inputTone').value = theme.tone;
+
+        const sliderContainer = document.getElementById('sliderContainer');
+        sliderContainer.innerHTML = '';
+
+        theme.attributes.forEach((attrName, idx) => {
+          const defaultVal = theme.defaults[idx] || 6;
+          const div = document.createElement('div');
+          div.className = "glass-card p-3 rounded-xl space-y-1.5";
+          div.innerHTML = `
+            <div class="flex justify-between text-xs font-semibold text-purple-200">
+              <span>${attrName}</span>
+              <span id="sliderVal_${idx}" class="font-mono text-purple-400">${defaultVal}</span>
+            </div>
+            <input type="range" id="attrSlider_${idx}" min="1" max="10" value="${defaultVal}" oninput="document.getElementById('sliderVal_${idx}').innerText = this.value" class="w-full accent-purple-500 cursor-pointer">
+          `;
+          sliderContainer.appendChild(div);
+        });
+      }
+
+      // --- AI WISDOM INSPIRATION AUTO-FILL ---
+      async triggerAIInspiration() {
+        const btn = document.getElementById('aiInspireBtn');
+        const textSpan = document.getElementById('aiInspireText');
+        if (btn && btn.disabled) return;
+
+        if (btn) {
+          btn.disabled = true;
+          btn.classList.add('opacity-70');
+        }
+        if (textSpan) textSpan.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> 智慧生成中...`;
+
+        const theme = WORLD_THEMES[this.selectedThemeKey];
+        const currentHeroName = document.getElementById('inputHeroName')?.value.trim() || '';
+        const currentHeroRole = document.getElementById('inputHeroRole')?.value.trim() || '';
+        const currentTalent = document.getElementById('inputTalent')?.value.trim() || '';
+        const currentTraits = document.getElementById('inputTraits')?.value.trim() || '';
+        const currentPartner = document.getElementById('inputPartner')?.value.trim() || '';
+        const currentLocation = document.getElementById('inputLocation')?.value.trim() || '';
+        const currentTone = document.getElementById('inputTone')?.value.trim() || '';
+
+        const prompt = `你是一個世界觀構建大師。請依據世界觀主題「${theme.name}」（預設基調：${theme.tone}），針對使用者目前已輸入的欄位內容進行【智慧潤飾、細化與補全】。
+
+【使用者目前已輸入的內容】：
+- 主角姓名：${currentHeroName || '（未填寫，請創作或辨識角色名稱）'}
+- 主角身份/職業：${currentHeroRole || '（未填寫，請依主題補全）'}
+- 固有天賦：${currentTalent || '（未填寫，請依主題補全）'}
+- 性格特質：${currentTraits || '（未填寫，請依主題補全）'}
+- 關鍵夥伴：${currentPartner || '（未填寫，請依主題補全）'}
+- 舞台地點與時代：${currentLocation || '（未填寫，請依主題補全）'}
+- 故事基調/氛圍：${currentTone || '（未填寫，請依主題補全）'}
+
+【規則與需求】：
+1. 針對已有輸入值的欄位，保留其核心意圖並補充極具畫面感與震撼力的細節。
+2. 針對空白未填欄位，為其創作成最符合選定主題的世界觀與人物故事。
+3. 輸出包含：hero_name, hero_role, talent, traits, partner, location, tone。`;
+
+        const schema = {
+          type: "OBJECT",
+          properties: {
+            hero_name: { type: "STRING" },
+            hero_role: { type: "STRING" },
+            talent: { type: "STRING" },
+            traits: { type: "STRING" },
+            partner: { type: "STRING" },
+            location: { type: "STRING" },
+            tone: { type: "STRING" }
+          },
+          required: ["hero_name", "hero_role", "talent", "traits", "partner", "location", "tone"]
+        };
+
+        try {
+          const res = await this.callGeminiAPI(prompt, schema);
+          if (res) {
+            if (res.hero_name) document.getElementById('inputHeroName').value = res.hero_name;
+            if (res.hero_role) document.getElementById('inputHeroRole').value = res.hero_role;
+            if (res.talent) document.getElementById('inputTalent').value = res.talent;
+            if (res.traits) document.getElementById('inputTraits').value = res.traits;
+            if (res.partner) document.getElementById('inputPartner').value = res.partner;
+            if (res.location) document.getElementById('inputLocation').value = res.location;
+            if (res.tone) document.getElementById('inputTone').value = res.tone;
+            this.showToast("✨ AI 智慧靈感已成功潤飾與補全！", "success");
+          }
+        } catch (err) {
+          console.error("AI inspire error:", err);
+          this.showToast("靈感補全遭遇波動，請重試", "warning");
+        } finally {
+          if (btn) btn.disabled = false;
+          if (btn) btn.classList.remove('opacity-70');
+          if (textSpan) textSpan.innerText = "✨ AI 智慧靈感補全";
+        }
+      }
+
+      clearPrefetch() {
+        this.prefetchedData = null;
+        this.prefetchedPromise = null;
+        this.prefetchedAction = null;
+      }
+
+      findMatchingCharacterKey(rawName) {
+        if (!rawName || !this.currentStory || !this.currentStory.characters) return null;
+        const cleaned = normalizeCharacterName(rawName);
+        const existingKeys = Object.keys(this.currentStory.characters);
+
+        if (this.currentStory.characters[cleaned]) return cleaned;
+        if (this.currentStory.characters[rawName]) return rawName;
+
+        for (const key of existingKeys) {
+          const charObj = this.currentStory.characters[key];
+          const keyName = charObj.name;
+          const rawKeyName = charObj.rawName || keyName;
+
+          if (cleaned.length >= 2) {
+            if (keyName.includes(cleaned) || cleaned.includes(keyName) || (rawKeyName && rawKeyName.includes(cleaned))) {
+              return key;
+            }
+          }
+          if (charObj.aliases && Array.isArray(charObj.aliases)) {
+            if (charObj.aliases.some(alias => alias.includes(cleaned) || cleaned.includes(alias))) {
+              return key;
+            }
+          }
+        }
+        return null;
+      }
+
+      async prefetchNextNode(playerAction) {
+        if (this.prefetchedPromise || this.prefetchedData || !this.currentStory) return;
+
+        this.prefetchedAction = playerAction;
+        const theme = WORLD_THEMES[this.currentStory.themeKey];
+
+        let isChoicePoint = false;
+        const consecutive = this.currentStory.consecutiveChoiceCount || 0;
+        if (consecutive >= 3) {
+          isChoicePoint = false;
+        } else {
+          isChoicePoint = Math.random() < 0.20;
+        }
+
+        const existingCharList = Object.values(this.currentStory.characters)
+          .map(c => `${c.name}${c.role ? `(${c.role})` : ''}`)
+          .join('、');
+
+        const systemInstruction = `你是一位傳奇小說作家與沉浸式遊戲主持人。
+【核心創作與安全避障規則】
+本故事為全年齡向史詩小說。嚴禁輸出任何直白生理損傷、血腥殘忍、性露骨或過激暴力詞彙。
+1. 所有戰鬥衝突一律轉化為「氣場壓制、招式意境、身法變化、天地異象」。
+2. 所有傷亡或危機一律轉化為「身形倒退、招式破綻、力竭倒地、虛空震盪」。
+3. 所有情感交鋒一律轉化為「眼神微光、心緒起伏、微表情與氣氛流動」。
+確保行文具備極高文學美感與戲劇張力，同時嚴格避免觸發內容安全過濾。
+
+【寫作與劇情推進規範】
+1. 繁體中文，篇幅 500-1000 字長篇小說，注重環境描寫、感官刺激與心境起伏。
+2. 嚴禁出現任何章節標題（如「第X章」或「標題：」）。
+3. 嚴禁原地重複敘述上一節已發生的事物、心情或環境！每一節必須帶出「全新的事件實質進展、新對話、新衝突或意外轉折」。
+4. 將主角的五維屬性與固有天賦自然融入文中敘事，嚴禁出現「檢定失敗」、「屬性+1」等破壞沉浸感的遊戲術語。
+5. 故事風格與世界觀基調需嚴格符合「${theme.name}」（${this.currentStory.hero.tone}）。`;
+
+        const recentHistory = this.currentStory.timeline.slice(-3).map(t => `【第${t.step}節玩家抉擇】: ${t.action}\n【劇情摘要】: ${t.text.slice(0, 150)}...`).join('\n\n');
+
+        const prompt = `【主角資訊】
+姓名：${this.currentStory.hero.name}
+身份：${this.currentStory.hero.role}
+固有天賦：${this.currentStory.hero.talent}
+舞台地點：${this.currentStory.hero.location}
+
+【已登場人物列表（極度重要：登場時務必使用完全相同的原姓名，嚴禁另起化名或暱稱）】
+${existingCharList || '無'}
+
+【已發生劇情歷史（注意：此為已完成的事實，嚴禁重複描述或原地盤旋！）】
+${recentHistory || '冒險剛展開。'}
+
+【當前玩家選擇】
+${playerAction}
+
+【本章目標與核心要求】
+- 必須讓劇情、時間或空間發生【實質性向前推進】！
+- 若為過渡章節（選擇為「繼續閱讀」等），請立即開闢新線索、引發新衝突或進入下一階段場景，絕不可原地換換修飾詞重複上節內容。
+- ${isChoicePoint ? "此章為【分歧抉擇點】，請提供 2 至 3 個實質影響後續命運發展的抉擇選項。" : "此章為【過渡章節】，請僅提供 1 個順暢推進劇情的單一選項（例如：['繼續閱讀']）。"}
+
+請創作續集段落故事，並提供後續選項與新登場人物。在 discovered_characters 中若提及已知人物，請務必填寫完全相同的原姓名。`;
+
+        const schema = {
+          type: "OBJECT",
+          properties: {
+            story_text: { type: "STRING", description: "500-1000字繁體中文長篇小說內容，不含標題" },
+            is_choice_point: { type: "BOOLEAN" },
+            options: {
+              type: "ARRAY",
+              items: { type: "STRING" },
+              description: "2-3個決策選項，或1個推進選項"
+            },
+            discovered_characters: {
+              type: "ARRAY",
+              items: {
+                type: "OBJECT",
+                properties: {
+                  name: { type: "STRING", description: "純姓名(2-5字)，已知人物請完全一致" },
+                  role: { type: "STRING", description: "身份或稱號" },
+                  relationship: { type: "STRING", description: "與主角的好感或關係標籤（如：生死之交、宿敵、莫逆、合作者、萍水相逢）" },
+                  summary: { type: "STRING", description: "個人簡述與重大事件" },
+                  special_ability: { type: "STRING", description: "固有特技" },
+                  attributes: {
+                    type: "OBJECT",
+                    description: "對應該世界觀的5維屬性"
+                  }
+                },
+                required: ["name", "summary"]
+              }
+            }
+          },
+          required: ["story_text", "is_choice_point", "options"]
+        };
+
+        this.prefetchedPromise = this.callGeminiAPI(prompt, schema, systemInstruction)
+          .then(res => {
+            if (res && res.story_text) {
+              this.prefetchedData = { result: res, isChoicePoint };
+            }
+            return res;
+          })
+          .catch(err => {
+            console.warn("Background prefetch warning:", err);
+            this.clearPrefetch();
+          });
+      }
+
+      startNewAdventure() {
+        const heroName = document.getElementById('inputHeroName')?.value.trim();
+        if (!heroName) {
+          this.showToast("請輸入主角姓名", "warning");
+          return;
+        }
+
+        const theme = WORLD_THEMES[this.selectedThemeKey];
+        const attributes = {};
+        theme.attributes.forEach((attr, idx) => {
+          const slider = document.getElementById(`attrSlider_${idx}`);
+          attributes[attr] = slider ? parseInt(slider.value) : 6;
+        });
+
+        const hero = {
+          name: heroName,
+          role: document.getElementById('inputHeroRole')?.value.trim() || '無名冒險者',
+          talent: document.getElementById('inputTalent')?.value.trim() || '天賦異稟',
+          traits: document.getElementById('inputTraits')?.value.trim() || '堅忍沉穩',
+          partner: document.getElementById('inputPartner')?.value.trim() || '獨行',
+          location: document.getElementById('inputLocation')?.value.trim() || '未知之地',
+          tone: document.getElementById('inputTone')?.value.trim() || theme.tone,
+          attributes: attributes
+        };
+
+        const storyId = 'story_' + Date.now();
+        this.currentStory = {
+          id: storyId,
+          themeKey: this.selectedThemeKey,
+          themeName: theme.name,
+          hero: hero,
+          step: 0,
+          consecutiveChoiceCount: 0,
+          characters: {
+            [normalizeCharacterName(hero.name)]: {
+              name: normalizeCharacterName(hero.name),
+              rawName: hero.name,
+              role: hero.role,
+              relationship: '主角本人',
+              talent: hero.talent,
+              summary: `${hero.traits}。身懷【${hero.talent}】。於${hero.location}開啟傳奇。`,
+              attributes: hero.attributes,
+              isMainHero: true
+            }
+          },
+          timeline: [],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        };
+
+        this.showScreen('reader');
+        this.updateHeaderBadge();
+        this.clearPrefetch();
+        this.generateNextStoryNode("故事開端：踏入萬界", "");
+      }
+
+      triggerButterflyToast(msg) {
+        const container = document.getElementById('butterflyToastContainer');
+        if (!container) return;
+
+        const toast = document.createElement('div');
+        toast.className = "butterfly-toast-anim px-5 py-2.5 rounded-full bg-purple-950/90 border border-purple-400/50 text-purple-200 text-xs font-semibold shadow-2xl backdrop-blur-md flex items-center gap-2 pointer-events-none";
+        toast.innerHTML = `<i class="fa-solid fa-feather text-purple-400"></i> <span>${msg}</span>`;
+
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 4000);
+      }
+
+      async generateNextStoryNode(playerAction = "繼續推進劇情", readerDesire = "") {
+        if (this.isGenerating) return;
+
+        let result = null;
+        let isChoicePoint = false;
+
+        if (playerAction !== "故事開端：踏入萬界" && playerAction !== "繼續閱讀" && playerAction !== "繼續前進") {
+          this.triggerButterflyToast(`✨ 你的抉擇【${playerAction.slice(0, 12)}...】正微幅扭轉世界宿命`);
+        }
+
+        if (!readerDesire && this.prefetchedData && this.prefetchedAction === playerAction) {
+          result = this.prefetchedData.result;
+          isChoicePoint = this.prefetchedData.isChoicePoint;
+          this.clearPrefetch();
+        } else if (!readerDesire && this.prefetchedPromise && this.prefetchedAction === playerAction) {
+          this.isGenerating = true;
+          this.isFetchingText = true;
+          document.getElementById('storyTextContainer').innerHTML = `
+            <div class="flex flex-col items-center justify-center py-12 space-y-4 text-purple-300 pointer-events-none">
+              <i class="fa-solid fa-bolt fa-spin text-3xl text-purple-400"></i>
+              <p class="text-sm tracking-widest animate-pulse font-serif">背景預載載入中，即將呈現...</p>
+            </div>
+          `;
+          await this.prefetchedPromise;
+          if (this.prefetchedData) {
+            result = this.prefetchedData.result;
+            isChoicePoint = this.prefetchedData.isChoicePoint;
+          }
+          this.clearPrefetch();
+        }
+
+        this.isGenerating = true;
+        this.isFetchingText = true;
+
+        this.currentStory.step += 1;
+        const currentStep = this.currentStory.step;
+        const theme = WORLD_THEMES[this.currentStory.themeKey];
+
+        if (typeof this.currentStory.consecutiveChoiceCount === 'undefined') {
+          this.currentStory.consecutiveChoiceCount = 0;
+        }
+
+        if (!result) {
+          if (this.currentStory.consecutiveChoiceCount >= 3) {
+            isChoicePoint = false;
+          } else {
+            isChoicePoint = Math.random() < 0.20;
+          }
+        }
+
+        document.getElementById('nodeTypeBadge').innerText = isChoicePoint ? '分歧抉擇點' : '過渡章節';
+        document.getElementById('readerProgressStep').innerText = `第 ${currentStep} 節`;
+
+        if (!result) {
+          const storyBox = document.getElementById('storyTextContainer');
+          storyBox.innerHTML = `
+            <div class="flex flex-col items-center justify-center py-12 space-y-4 text-purple-300 pointer-events-none">
+              <i class="fa-solid fa-feather-pointed fa-spin text-3xl text-purple-400"></i>
+              <p class="text-sm tracking-widest animate-pulse font-serif">Gemini 正為你即時編織命運新章...</p>
+            </div>
+          `;
+
+          document.getElementById('optionsContainer').innerHTML = `
+            <div class="p-4 text-center text-xs text-purple-400/60 font-mono">
+              推演計算中...
+            </div>
+          `;
+
+          const existingCharList = Object.values(this.currentStory.characters)
+            .map(c => `${c.name}${c.role ? `(${c.role})` : ''}`)
+            .join('、');
+
+          const systemInstruction = `你是一位傳奇小說作家與沉浸式遊戲主持人。
+【核心創作與安全避障規則】
+本故事為全年齡向史詩小說。嚴禁輸出任何直白生理損傷、血腥殘忍、性露骨或過激暴力詞彙。
+1. 所有戰鬥衝突一律轉化為「氣場壓制、招式意境、身法變化、天地異象」。
+2. 所有傷亡或危機一律轉化為「身形倒退、招式破綻、力竭倒地、虛空震盪」。
+3. 所有情感交鋒一律轉化為「眼神微光、心緒起伏、微表情與氣氛流動」。
+確保行文具備極高文學美感與戲劇張力，同時嚴格避免觸發內容安全過濾。
+
+【寫作與劇情推進規範】
+1. 繁體中文，篇幅 500-1000 字長篇小說，注重環境描寫、感官刺激與心境起伏。
+2. 嚴禁出現任何章節標題（如「第X章」或「標題：」）。
+3. 嚴禁原地重複敘述上一節已發生的事物、心情或環境！每一節必須帶出「全新的事件實質進展、新對話、新衝突或意外轉折」。
+4. 將主角的五維屬性與固有天賦自然融入文中敘事，嚴禁出現「檢定失敗」、「屬性+1」等破壞沉浸感的遊戲術語。
+5. 故事風格與世界觀基調需嚴格符合「${theme.name}」（${this.currentStory.hero.tone}）。`;
+
+          const recentHistory = this.currentStory.timeline.slice(-3).map(t => `【第${t.step}節玩家抉擇】: ${t.action}\n【劇情摘要】: ${t.text.slice(0, 150)}...`).join('\n\n');
+
+          const prompt = `【主角資訊】
+姓名：${this.currentStory.hero.name}
+身份：${this.currentStory.hero.role}
+固有天賦：${this.currentStory.hero.talent}
+舞台地點：${this.currentStory.hero.location}
+
+【已登場人物列表（極度重要：若故事提及上述人物，discovered_characters 務必使用完全相同的原姓名）】
+${existingCharList || '無'}
+
+【已發生劇情歷史（注意：此為已完成的事實，嚴禁重複描述或原地盤旋！）】
+${recentHistory || '冒險剛展開。'}
+
+【當前玩家選擇】
+${playerAction}
+${readerDesire ? `【讀者期待/干涉方向】\n${readerDesire}\n` : ''}
+
+【本章目標與核心要求】
+- 必須讓劇情、時間或空間發生【實質性向前推進】！
+- 若為過渡章節（選擇為「繼續閱讀」等），請立即開闢新線索、引發新衝突或進入下一階段場景，絕不可原地換換修飾詞重複上節內容。
+- ${isChoicePoint ? "此章為【分歧抉擇點】，請提供 2 至 3 個實質影響後續命運發展的抉擇選項。" : "此章為【過渡章節】，請僅提供 1 個順暢推進劇情的單一選項（例如：['繼續閱讀']）。"}
+
+請創作續集段落故事，並提供後續選項與新登場人物。在 discovered_characters 中若提及已知人物，請務必填寫完全相同的原姓名。`;
+
+          const schema = {
+            type: "OBJECT",
+            properties: {
+              story_text: { type: "STRING", description: "500-1000字繁體中文長篇小說內容，不含標題" },
+              is_choice_point: { type: "BOOLEAN" },
+              options: {
+                type: "ARRAY",
+                items: { type: "STRING" },
+                description: "2-3個決策選項，或1個推進選項"
+              },
+              discovered_characters: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    name: { type: "STRING", description: "純姓名(2-5字)，已知人物請完全一致" },
+                    role: { type: "STRING", description: "身份或稱號" },
+                    relationship: { type: "STRING", description: "與主角的好感或關係標籤（如：生死之交、宿敵、莫逆、合作者、萍水相逢）" },
+                    summary: { type: "STRING", description: "個人簡述與重大事件" },
+                    special_ability: { type: "STRING", description: "固有特技" },
+                    attributes: {
+                      type: "OBJECT",
+                      description: "對應該世界觀的5維屬性"
+                    }
+                  },
+                  required: ["name", "summary"]
+                }
+              }
+            },
+            required: ["story_text", "is_choice_point", "options"]
+          };
+
+          result = await this.callGeminiAPI(prompt, schema, systemInstruction);
+        }
+
+        this.isFetchingText = false;
+
+        // If API fails (Rate Limit 429, SAFETY, 503, Network), restore state safely WITHOUT canned fallback text
+        if (!result || !result.story_text) {
+          this.currentStory.step = Math.max(0, this.currentStory.step - 1);
+          this.isGenerating = false;
+          
+          const lastEntry = this.currentStory.timeline[this.currentStory.timeline.length - 1];
+          if (lastEntry) {
+            document.getElementById('readerProgressStep').innerText = `第 ${lastEntry.step} 節`;
+            const storyBox = document.getElementById('storyTextContainer');
+            if (storyBox) {
+              storyBox.innerHTML = this.enrichTextWithEntities(lastEntry.text);
+            }
+            this.renderActionButtons(lastEntry.options || ["繼續前進"]);
+          } else {
+            document.getElementById('storyTextContainer').innerHTML = `
+              <div class="p-6 text-center text-xs text-red-300/80 bg-red-950/40 rounded-xl border border-red-500/30">
+                ⚠️ API 推進遭中斷，請點擊上方【🔑 API Key】檢查 Key 設定或稍候重試。
+              </div>
+            `;
+            this.renderActionButtons(["重試生成此章節"]);
+          }
+          return;
+        }
+
+        if (result.options && result.options.length >= 2) {
+          this.currentStory.consecutiveChoiceCount = (this.currentStory.consecutiveChoiceCount || 0) + 1;
+        } else {
+          this.currentStory.consecutiveChoiceCount = 0;
+        }
+
+        if (result.discovered_characters && Array.isArray(result.discovered_characters)) {
+          result.discovered_characters.forEach(rawChar => {
+            if (!rawChar.name) return;
+            
+            const matchedKey = this.findMatchingCharacterKey(rawChar.name);
+            
+            if (matchedKey) {
+              const existingChar = this.currentStory.characters[matchedKey];
+              existingChar.summary = rawChar.summary || existingChar.summary;
+              if (rawChar.relationship) existingChar.relationship = rawChar.relationship;
+              if (rawChar.attributes) existingChar.attributes = rawChar.attributes;
+              
+              if (!existingChar.aliases) existingChar.aliases = [];
+              if (rawChar.name !== matchedKey && !existingChar.aliases.includes(rawChar.name)) {
+                existingChar.aliases.push(rawChar.name);
+              }
+            } else {
+              const normalizedName = normalizeCharacterName(rawChar.name);
+              const defaultAttrs = {};
+              theme.attributes.forEach((a) => {
+                defaultAttrs[a] = (rawChar.attributes && rawChar.attributes[a]) ? rawChar.attributes[a] : Math.floor(Math.random() * 4) + 5;
+              });
+
+              this.currentStory.characters[normalizedName] = {
+                name: normalizedName,
+                rawName: rawChar.name,
+                role: rawChar.role || '神秘人士',
+                relationship: rawChar.relationship || '萍水相逢',
+                talent: rawChar.special_ability || '未明能力',
+                summary: rawChar.summary || '在冒險中偶遇的人物。',
+                attributes: defaultAttrs,
+                aliases: rawChar.name !== normalizedName ? [rawChar.name] : [],
+                isMainHero: false
+              };
+              this.showToast(`✨ 發現新登場人物：${normalizedName}`, "info");
+            }
+          });
+        }
+
+        this.updateHeaderBadge();
+
+        const timelineEntry = {
+          step: currentStep,
+          action: playerAction,
+          text: result.story_text,
+          options: result.options || ["繼續前進"],
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        };
+        this.currentStory.timeline.push(timelineEntry);
+
+        this.saveCurrentStory();
+
+        this.startTypewriter(result.story_text, () => {
+          this.renderActionButtons(result.options || ["繼續前進"]);
+          this.isGenerating = false;
+
+          if (result.options && result.options.length === 1 && !readerDesire) {
+            this.prefetchNextNode(result.options[0]);
+          }
+
+          if (this.isAutoPlay) this.triggerAutoPlayNext();
+        });
+      }
+
+      handleNarrativeClick() {
+        if (this.isFetchingText) return;
+        this.completeTypewriter();
+      }
+
+      enrichTextWithEntities(rawText) {
+        if (!this.currentStory || !this.currentStory.characters) return rawText;
+
+        let enriched = rawText;
+        const entries = [];
+
+        Object.entries(this.currentStory.characters).forEach(([key, charObj]) => {
+          entries.push({ term: key, primaryKey: key });
+          if (charObj.rawName && charObj.rawName !== key) {
+            entries.push({ term: charObj.rawName, primaryKey: key });
+          }
+          if (charObj.aliases && Array.isArray(charObj.aliases)) {
+            charObj.aliases.forEach(a => {
+              if (a && a.length >= 2) entries.push({ term: a, primaryKey: key });
+            });
+          }
+        });
+
+        entries.sort((a, b) => b.term.length - a.term.length);
+
+        const seenTerms = new Set();
+        entries.forEach(({ term, primaryKey }) => {
+          if (seenTerms.has(term) || term.length < 2) return;
+          seenTerms.add(term);
+          const reg = new RegExp(term, 'g');
+          enriched = enriched.replace(reg, `<span class="entity-tag" onmouseenter="app.showEntityPopover(event, '${primaryKey}')" onmouseleave="app.hideEntityPopover()">${term}</span>`);
+        });
+
+        return enriched;
+      }
+
+      showEntityPopover(event, charName) {
+        if (!this.currentStory || !this.currentStory.characters[charName]) return;
+
+        const char = this.currentStory.characters[charName];
+        const popover = document.getElementById('entityPopoverModal');
+        const card = document.getElementById('entityPopoverCard');
+        if (!popover || !card) return;
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between border-b border-purple-900/50 pb-2">
+            <div>
+              <h5 class="font-bold text-white text-sm flex items-center gap-1.5">
+                ${char.name}
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-900 text-purple-300 font-normal border border-purple-500/30">${char.relationship || '夥伴'}</span>
+              </h5>
+              <p class="text-[10px] text-purple-300/70">${char.role}</p>
+            </div>
+            <i class="fa-solid fa-address-card text-purple-400 text-lg"></i>
+          </div>
+          <p class="text-[11px] text-purple-200/90 leading-relaxed line-clamp-3">${char.summary}</p>
+          <div class="text-[10px] text-purple-400 pt-1 border-t border-purple-900/30 flex justify-between font-mono">
+            <span>天賦: ${char.talent || '無'}</span>
+            <span>${char.isMainHero ? '主角' : '登場配角'}</span>
+          </div>
+        `;
+
+        const rect = event.target.getBoundingClientRect();
+        popover.style.top = `${rect.bottom + window.scrollY + 8}px`;
+        popover.style.left = `${Math.min(rect.left + window.scrollX, window.innerWidth - 300)}px`;
+
+        popover.classList.remove('hidden');
+        void popover.offsetWidth;
+        popover.classList.remove('opacity-0');
+      }
+
+      hideEntityPopover() {
+        const popover = document.getElementById('entityPopoverModal');
+        if (!popover) return;
+        popover.classList.add('opacity-0');
+        setTimeout(() => popover.classList.add('hidden'), 200);
+      }
+
+      startTypewriter(text, onComplete) {
+        if (this.typewriterInterval) clearInterval(this.typewriterInterval);
+        
+        this.typewriterFullText = text;
+        this.typewriterIndex = 0;
+        const container = document.getElementById('storyTextContainer');
+        if (container) {
+          container.innerHTML = '';
+          container.classList.add('typewriter-cursor');
+        }
+
+        this.typewriterInterval = setInterval(() => {
+          if (this.typewriterIndex < this.typewriterFullText.length) {
+            if (container) container.innerText = this.typewriterFullText.slice(0, this.typewriterIndex + 1);
+            this.typewriterIndex++;
+          } else {
+            this.completeTypewriter();
+            if (onComplete) onComplete();
+          }
+        }, this.typeSpeed);
+      }
+
+      completeTypewriter() {
+        if (this.isFetchingText) return;
+        
+        if (this.typewriterInterval) {
+          clearInterval(this.typewriterInterval);
+          this.typewriterInterval = null;
+        }
+        if (!this.typewriterFullText) return;
+
+        const container = document.getElementById('storyTextContainer');
+        if (container) {
+          container.innerHTML = this.enrichTextWithEntities(this.typewriterFullText);
+          container.classList.remove('typewriter-cursor');
+        }
+        this.isGenerating = false;
+
+        const options = this.currentStory?.timeline[this.currentStory.timeline.length - 1]?.options || ["繼續前進"];
+        this.renderActionButtons(options);
+
+        if (this.isAutoPlay) this.triggerAutoPlayNext();
+      }
+
+      toggleTypewriterSpeed() {
+        if (this.typeSpeed === 25) {
+          this.typeSpeed = 10;
+          document.getElementById('typeSpeedText').innerText = "快速";
+        } else if (this.typeSpeed === 10) {
+          this.typeSpeed = 1;
+          document.getElementById('typeSpeedText').innerText = "極速";
+        } else {
+          this.typeSpeed = 25;
+          document.getElementById('typeSpeedText').innerText = "正常速";
+        }
+      }
+
+      renderActionButtons(options) {
+        const container = document.getElementById('optionsContainer');
+        if (!container) return;
+        container.innerHTML = '';
+
+        options.forEach((optText, idx) => {
+          const btn = document.createElement('button');
+          btn.className = "w-full p-4 rounded-xl glass-card hover:bg-purple-800/40 border border-purple-500/30 text-left text-sm md:text-base text-purple-100 font-medium transition flex items-center justify-between group active:scale-[0.98]";
+          
+          btn.onclick = () => {
+            if (this.autoPlayTimer) clearTimeout(this.autoPlayTimer);
+            const desire = document.getElementById('inputReaderDesire')?.value.trim() || '';
+            this.generateNextStoryNode(optText, desire);
+          };
+
+          btn.innerHTML = `
+            <span class="flex items-center gap-3">
+              <span class="w-6 h-6 rounded-lg bg-purple-900/60 text-purple-300 flex items-center justify-center text-xs font-bold font-mono group-hover:bg-purple-600 group-hover:text-white transition">${idx + 1}</span>
+              <span>${optText}</span>
+            </span>
+            <i class="fa-solid fa-chevron-right text-purple-400 group-hover:translate-x-1 transition"></i>
+          `;
+          container.appendChild(btn);
+        });
+      }
+
+      clearReaderDesire() {
+        const input = document.getElementById('inputReaderDesire');
+        if (input) input.value = '';
+        this.showToast("已清除干涉願望", "info");
+      }
+
+      async generateStoryRecap() {
+        if (!this.currentStory || !this.currentStory.timeline.length) {
+          this.showToast("尚無故事歷程可生成前情提要", "warning");
+          return;
+        }
+
+        const modal = document.getElementById('recapModal');
+        const body = document.getElementById('recapBody');
+        if (!modal || !body) return;
+
+        modal.classList.remove('hidden');
+        void modal.offsetWidth;
+        modal.classList.remove('opacity-0');
+        const content = document.getElementById('recapModalContent');
+        if (content) content.classList.remove('scale-95');
+
+        body.innerHTML = `
+          <div class="flex items-center justify-center py-8 text-purple-400">
+            <i class="fa-solid fa-wand-magic-sparkles fa-spin text-2xl mr-3"></i> AI 提煉前情摘要中...
+          </div>
+        `;
+
+        const recentHistory = this.currentStory.timeline.map(t => `第${t.step}節抉擇: ${t.action} -> 摘要: ${t.text.slice(0, 100)}`).join('\n');
+        const prompt = `請將以下小說歷程提煉成 3 句精簡、充滿戲劇張力且流暢的前情提要摘要（以「你當前...」口吻述說）：\n\n${recentHistory}`;
+
+        const summaryText = await this.callGeminiAPI(prompt);
+
+        if (summaryText) {
+          body.innerHTML = `<div class="p-4 rounded-xl bg-purple-950/60 border border-purple-500/30 whitespace-pre-line">${summaryText}</div>`;
+        } else {
+          const last2 = this.currentStory.timeline.slice(-2);
+          body.innerHTML = `
+            <div class="p-4 rounded-xl bg-purple-950/60 border border-purple-500/30 space-y-2">
+              <p>📍 主角【${this.currentStory.hero.name}】身處${this.currentStory.hero.location}。</p>
+              <p>⚡ 最新進展：在第 ${this.currentStory.step} 節中，你選擇了「${last2[last2.length - 1]?.action || '繼續前進'}」。</p>
+              <p>📜 當前局勢動盪不安，命運分支正在你腳下展開。</p>
+            </div>
+          `;
+        }
+      }
+
+      closeRecapModal() {
+        const modal = document.getElementById('recapModal');
+        if (!modal) return;
+        modal.classList.add('opacity-0');
+        const content = document.getElementById('recapModalContent');
+        if (content) content.classList.add('scale-95');
+        setTimeout(() => modal.classList.add('hidden'), 300);
+      }
+
+      async saveCurrentStory() {
+        if (!this.currentStory) return;
+
+        this.currentStory.updatedAt = new Date().toISOString();
+
+        try {
+          const localStories = JSON.parse(localStorage.getItem('project_hong_stories') || '{}');
+          localStories[this.currentStory.id] = this.currentStory;
+          localStorage.setItem('project_hong_stories', JSON.stringify(localStories));
+        } catch (e) { console.warn("Local storage save error:", e); }
+
+        if (this.db && this.user && !this.user.isAnonymous) {
+          try {
+            const storyDocRef = doc(this.db, 'artifacts', this.appId, 'users', this.user.uid, 'stories', this.currentStory.id);
+            await setDoc(storyDocRef, this.currentStory, { merge: true });
+          } catch (err) {
+            console.warn("Firestore cloud save warning:", err);
+          }
+        }
+
+        this.loadSavedStoriesListUI();
+      }
+
+      async loadSavedStoriesFromCloud() {
+        if (!this.db || !this.user || this.user.isAnonymous) return;
+        try {
+          const storiesColRef = collection(this.db, 'artifacts', this.appId, 'users', this.user.uid, 'stories');
+          const snapshot = await getDocs(storiesColRef);
+          const cloudStories = {};
+          snapshot.forEach(d => {
+            cloudStories[d.id] = d.data();
+          });
+
+          const localStories = JSON.parse(localStorage.getItem('project_hong_stories') || '{}');
+          const merged = { ...localStories, ...cloudStories };
+          localStorage.setItem('project_hong_stories', JSON.stringify(merged));
+          this.loadSavedStoriesListUI();
+        } catch (err) {
+          console.warn("Error fetching cloud stories:", err);
+        }
+      }
+
+      loadSavedStoriesListUI() {
+        const container = document.getElementById('savedStoriesList');
+        if (!container) return;
+        container.innerHTML = '';
+
+        const storiesMap = JSON.parse(localStorage.getItem('project_hong_stories') || '{}');
+        const stories = Object.values(storiesMap).sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+
+        if (stories.length === 0) {
+          container.innerHTML = `<div class="p-6 text-center text-xs text-purple-300/50">尚無儲存的冒險紀錄</div>`;
+          return;
+        }
+
+        stories.forEach(story => {
+          const card = document.createElement('div');
+          card.className = `p-3.5 rounded-xl glass-card border border-purple-500/20 hover:border-purple-500/50 space-y-2 cursor-pointer transition ${this.currentStory && this.currentStory.id === story.id ? 'bg-purple-900/40 ring-1 ring-purple-500' : ''}`;
+          
+          card.onclick = () => {
+            this.currentStory = story;
+            this.selectedThemeKey = story.themeKey;
+            this.showScreen('reader');
+            this.updateHeaderBadge();
+            const lastTimeline = story.timeline[story.timeline.length - 1];
+            if (lastTimeline) {
+              this.startTypewriter(lastTimeline.text, () => {
+                this.renderActionButtons(lastTimeline.options || ["繼續劇情"]);
+              });
+            }
+            this.toggleDrawer('shelfDrawer');
+            this.showToast(`已載入冒險紀錄：${story.hero.name}`, "success");
+          };
+
+          card.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-white">${story.hero.name}</span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] px-2 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-500/30">${story.themeName}</span>
+                <button onclick="event.stopPropagation(); app.promptDeleteStory('${story.id}', '${story.hero.name}')" class="w-6 h-6 rounded bg-red-950/60 hover:bg-red-900 text-red-400 hover:text-white flex items-center justify-center transition" title="一鍵刪除存檔">
+                  <i class="fa-solid fa-trash text-[10px]"></i>
+                </button>
+              </div>
+            </div>
+            <p class="text-xs text-purple-200/70 line-clamp-1">${story.hero.role}・${story.hero.talent}</p>
+            <div class="flex items-center justify-between text-[10px] text-purple-400/60 pt-1 border-t border-purple-900/40">
+              <span>歷程 ${story.step} 節</span>
+              <span>${new Date(story.updatedAt).toLocaleDateString()}</span>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      }
+
+      promptDeleteStory(storyId, heroName) {
+        this.storyToDeleteId = storyId;
+        const nameDisplay = document.getElementById('deleteConfirmStoryName');
+        if (nameDisplay) nameDisplay.innerText = `主角：${heroName} (ID: ${storyId})`;
+        
+        const btn = document.getElementById('confirmDeleteBtn');
+        if (btn) btn.onclick = () => this.executeDeleteStory();
+
+        const modal = document.getElementById('deleteConfirmModal');
+        if (!modal) return;
+        modal.classList.remove('hidden');
+        void modal.offsetWidth;
+        modal.classList.remove('opacity-0');
+        const content = document.getElementById('deleteConfirmModalContent');
+        if (content) content.classList.remove('scale-95');
+      }
+
+      closeDeleteConfirmModal() {
+        const modal = document.getElementById('deleteConfirmModal');
+        if (!modal) return;
+        modal.classList.add('opacity-0');
+        const content = document.getElementById('deleteConfirmModalContent');
+        if (content) content.classList.add('scale-95');
+        setTimeout(() => {
+          modal.classList.add('hidden');
+          this.storyToDeleteId = null;
+        }, 300);
+      }
+
+      async executeDeleteStory() {
+        if (!this.storyToDeleteId) return;
+        const storyId = this.storyToDeleteId;
+
+        try {
+          const localStories = JSON.parse(localStorage.getItem('project_hong_stories') || '{}');
+          delete localStories[storyId];
+          localStorage.setItem('project_hong_stories', JSON.stringify(localStories));
+        } catch (e) {
+          console.warn("Local storage delete warning:", e);
+        }
+
+        if (this.db && this.user && !this.user.isAnonymous) {
+          try {
+            const storyDocRef = doc(this.db, 'artifacts', this.appId, 'users', this.user.uid, 'stories', storyId);
+            await deleteDoc(storyDocRef);
+          } catch (err) {
+            console.warn("Firestore cloud delete warning:", err);
+          }
+        }
+
+        if (this.currentStory && this.currentStory.id === storyId) {
+          this.resetToNewStory();
+        }
+
+        this.closeDeleteConfirmModal();
+        this.loadSavedStoriesListUI();
+        this.showToast("已成功刪除該故事世界存檔", "success");
+      }
+
+      showScreen(screenId) {
+        const builder = document.getElementById('screenBuilder');
+        const reader = document.getElementById('screenReader');
+        const timelineBtn = document.getElementById('navTimelineBtn');
+        const charBtn = document.getElementById('navCharacterBtn');
+        const themeBadge = document.getElementById('activeThemeBadge');
+
+        if (builder) builder.classList.add('hidden');
+        if (reader) reader.classList.add('hidden');
+
+        if (screenId === 'builder') {
+          if (builder) builder.classList.remove('hidden');
+          if (timelineBtn) timelineBtn.classList.add('hidden');
+          if (charBtn) charBtn.classList.add('hidden');
+          if (themeBadge) themeBadge.classList.add('hidden');
+        } else if (screenId === 'reader') {
+          if (reader) reader.classList.remove('hidden');
+          if (timelineBtn) timelineBtn.classList.remove('hidden');
+          if (charBtn) charBtn.classList.remove('hidden');
+          if (themeBadge) {
+            themeBadge.classList.remove('hidden');
+            themeBadge.classList.add('flex');
+          }
+        }
+      }
+
+      updateHeaderBadge() {
+        if (!this.currentStory) return;
+        const theme = WORLD_THEMES[this.currentStory.themeKey];
+        const themeNameEl = document.getElementById('activeThemeName');
+        const tagEl = document.getElementById('readerThemeTag');
+        const countBadge = document.getElementById('charCountBadge');
+
+        if (themeNameEl) themeNameEl.innerText = `${this.currentStory.hero.name} (${theme.name})`;
+        if (tagEl) tagEl.innerText = theme.name;
+
+        const count = Object.keys(this.currentStory.characters || {}).length;
+        if (countBadge) countBadge.innerText = count;
+
+        this.renderTimelineDrawerUI();
+      }
+
+      rewindToStep(targetStep) {
+        if (!this.currentStory || !this.currentStory.timeline) return;
+
+        // Force Reset All Locks and Timers
+        if (this.typewriterInterval) {
+          clearInterval(this.typewriterInterval);
+          this.typewriterInterval = null;
+        }
+        if (this.autoPlayTimer) {
+          clearTimeout(this.autoPlayTimer);
+          this.autoPlayTimer = null;
+        }
+        this.isGenerating = false;
+        this.isFetchingText = false;
+        this.clearPrefetch();
+
+        const targetIndex = this.currentStory.timeline.findIndex(t => t.step === targetStep);
+        if (targetIndex === -1) return;
+
+        // Truncate timeline back to selected target step for new parallel branch
+        this.currentStory.timeline = this.currentStory.timeline.slice(0, targetIndex + 1);
+        this.currentStory.step = targetStep;
+        this.currentStory.consecutiveChoiceCount = 0;
+
+        const selectedNode = this.currentStory.timeline[targetIndex];
+
+        this.showScreen('reader');
+        this.updateHeaderBadge();
+        
+        const stepDisplay = document.getElementById('readerProgressStep');
+        if (stepDisplay) stepDisplay.innerText = `第 ${targetStep} 節`;
+
+        this.startTypewriter(selectedNode.text, () => {
+          this.renderActionButtons(selectedNode.options || ["繼續前進"]);
+          this.isGenerating = false;
+        });
+
+        this.toggleDrawer('timelineDrawer');
+        this.saveCurrentStory();
+        this.showToast(`已發動「時光倒流」！回到第 ${targetStep} 節開闢全新命運分支`, "success");
+      }
+
+      renderTimelineDrawerUI() {
+        const container = document.getElementById('timelineList');
+        if (!container) return;
+        container.innerHTML = '';
+
+        if (!this.currentStory || !this.currentStory.timeline) return;
+
+        const reversedTimeline = this.currentStory.timeline.slice().reverse();
+
+        reversedTimeline.forEach((node) => {
+          const isChoicePoint = node.options && node.options.length > 1;
+          const div = document.createElement('div');
+          div.className = "relative pl-6 pb-4 border-l-2 border-purple-800/60 last:border-l-0 space-y-2";
+
+          div.innerHTML = `
+            <div class="absolute -left-[9px] top-0 w-4 h-4 rounded-full ${isChoicePoint ? 'bg-amber-500 ring-4 ring-amber-950' : 'bg-purple-600 ring-4 ring-purple-950'} flex items-center justify-center text-[9px] text-white font-bold">
+              ${node.step}
+            </div>
+
+            <div class="p-3.5 rounded-xl glass-card space-y-2 border border-purple-500/20 hover:border-purple-500/40 transition">
+              <div class="flex items-center justify-between text-xs text-purple-400">
+                <span class="font-bold flex items-center gap-1.5">
+                  <i class="fa-solid ${isChoicePoint ? 'fa-code-branch text-amber-400' : 'fa-circle-dot text-purple-400'}"></i>
+                  第 ${node.step} 節 ${isChoicePoint ? '<span class="text-[9px] px-1.5 rounded bg-amber-950 text-amber-300 border border-amber-500/30">抉擇點</span>' : ''}
+                </span>
+                <span class="font-mono text-[10px] text-purple-400/60">${node.timestamp}</span>
+              </div>
+              <div class="text-xs text-purple-100 font-semibold">抉擇：${node.action}</div>
+              <p class="text-[11px] text-purple-300/70 line-clamp-2 leading-relaxed">${node.text}</p>
+              <div class="pt-2 border-t border-purple-900/30 flex justify-end">
+                <button onclick="app.rewindToStep(${node.step})" class="px-2.5 py-1 rounded-lg bg-purple-900/60 hover:bg-purple-800 text-purple-200 text-[10px] font-semibold flex items-center gap-1 transition">
+                  <i class="fa-solid fa-rotate-left text-purple-400"></i> 時光倒流至此
+                </button>
+              </div>
+            </div>
+          `;
+          container.appendChild(div);
+        });
+      }
+
+      exportStoryMarkdown() {
+        if (!this.currentStory || !this.currentStory.timeline) return;
+
+        const hero = this.currentStory.hero;
+        let mdContent = `# 【${hero.name}】的 ${this.currentStory.themeName} 萬界冒險傳奇\n\n`;
+        mdContent += `**主角**：${hero.name} (${hero.role})\n`;
+        mdContent += `**固有天賦**：${hero.talent}\n`;
+        mdContent += `**性格特質**：${hero.traits}\n`;
+        mdContent += `**舞台地點**：${hero.location}\n\n`;
+        mdContent += `---\n\n`;
+
+        this.currentStory.timeline.forEach(node => {
+          mdContent += `### 第 ${node.step} 節 (玩家抉擇：${node.action})\n\n`;
+          mdContent += `${node.text}\n\n`;
+        });
+
+        const blob = new Blob([mdContent], { type: 'text/markdown;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', `${hero.name}_冒險歷程.md`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        this.showToast("已成功下載小說完整歷程 Markdown 檔案！", "success");
+      }
+
+      openCharacterModal() {
+        if (!this.currentStory) return;
+
+        const modal = document.getElementById('characterModal');
+        const list = document.getElementById('characterList');
+        if (!modal || !list) return;
+        list.innerHTML = '';
+
+        const chars = Object.values(this.currentStory.characters);
+
+        chars.forEach(char => {
+          const card = document.createElement('div');
+          card.className = "glass-card p-5 rounded-xl space-y-4 border border-purple-500/30";
+
+          let attrBarsHtml = '';
+          if (char.attributes) {
+            attrBarsHtml = Object.entries(char.attributes).map(([attrKey, val]) => `
+              <div class="space-y-1">
+                <div class="flex justify-between text-[11px] text-purple-200 font-medium">
+                  <span>${attrKey}</span>
+                  <span class="font-mono text-purple-400">${val}/10</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-purple-950 overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-purple-600 to-indigo-400 rounded-full" style="width: ${val * 10}%"></div>
+                </div>
+              </div>
+            `).join('');
+          }
+
+          card.innerHTML = `
+            <div class="flex items-start justify-between border-b border-purple-900/40 pb-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h4 class="text-base font-bold text-white">${char.name}</h4>
+                  ${char.isMainHero 
+                    ? '<span class="text-[10px] px-2 py-0.5 rounded bg-purple-600 text-white font-bold">主角</span>' 
+                    : `<span class="text-[10px] px-2 py-0.5 rounded bg-indigo-950 border border-indigo-500/40 text-indigo-300 font-semibold"><i class="fa-solid fa-handshake-angle"></i> ${char.relationship || '配角'}</span>`}
+                </div>
+                <p class="text-xs text-purple-300/70 mt-0.5">${char.role}・天賦【${char.talent}】</p>
+              </div>
+            </div>
+
+            <p class="text-xs text-purple-200/80 leading-relaxed">${char.summary}</p>
+
+            <div class="pt-2 border-t border-purple-900/30">
+              <h5 class="text-[11px] font-bold text-purple-300 mb-2 uppercase tracking-wider">五維屬性指數</h5>
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                ${attrBarsHtml}
+              </div>
+            </div>
+          `;
+          list.appendChild(card);
+        });
+
+        modal.classList.remove('hidden');
+        void modal.offsetWidth;
+        modal.classList.remove('opacity-0');
+        const content = document.getElementById('characterModalContent');
+        if (content) content.classList.remove('scale-95');
+      }
+
+      closeCharacterModal() {
+        const modal = document.getElementById('characterModal');
+        if (!modal) return;
+        modal.classList.add('opacity-0');
+        const content = document.getElementById('characterModalContent');
+        if (content) content.classList.add('scale-95');
+        setTimeout(() => {
+          modal.classList.add('hidden');
+        }, 300);
+      }
+
+      toggleDrawer(drawerId) {
+        const drawer = document.getElementById(drawerId);
+        if (!drawer) return;
+
+        const isHidden = drawer.classList.contains('hidden');
+
+        if (isHidden) {
+          drawer.classList.remove('hidden');
+          void drawer.offsetWidth;
+          drawer.classList.remove('opacity-0');
+          const child = drawer.querySelector('.glass-panel');
+          if (child) {
+            child.classList.remove('-translate-x-full', 'translate-x-full');
+          }
+        } else {
+          drawer.classList.add('opacity-0');
+          const child = drawer.querySelector('.glass-panel');
+          if (child) {
+            child.classList.add(drawerId === 'shelfDrawer' ? '-translate-x-full' : 'translate-x-full');
+          }
+          setTimeout(() => {
+            drawer.classList.add('hidden');
+          }, 300);
+        }
+      }
+
+      resetToNewStory() {
+        this.clearPrefetch();
+        this.currentStory = null;
+        this.showScreen('builder');
+        this.showToast("已重置，請開啟新世界冒險", "info");
+      }
+
+      showToast(msg, type = "info") {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+        const toast = document.createElement('div');
+
+        const bgMap = {
+          success: "bg-emerald-950/90 border-emerald-500/50 text-emerald-200",
+          warning: "bg-amber-950/90 border-amber-500/50 text-amber-200",
+          info: "bg-purple-950/90 border-purple-500/50 text-purple-200"
+        };
+
+        toast.className = `px-4 py-3 rounded-xl border backdrop-blur-md shadow-xl text-xs font-medium flex items-center gap-2 transform translate-y-2 opacity-0 transition-all duration-300 pointer-events-auto ${bgMap[type] || bgMap.info}`;
+        toast.innerHTML = `<i class="fa-solid fa-circle-info"></i> <span>${msg}</span>`;
+
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.classList.remove('translate-y-2', 'opacity-0');
+        }, 10);
+
+        setTimeout(() => {
+          toast.classList.add('translate-y-2', 'opacity-0');
+          setTimeout(() => toast.remove(), 300);
+        }, 3500);
+      }
+    }
+
+    // --- INSTANTIATE APPLICATION ---
+    window.onload = () => {
+      window.app = new NovelApp();
+      window.app.initUI();
+    };
+  </script>
+</body>
+</html>
